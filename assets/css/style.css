@@ -1016,6 +1016,40 @@ pre .hl {
   color: var(--ink-soft);
 }
 
+/* ---------- Media (figures, images, video) ---------- */
+.article-body figure,
+.doc figure {
+  margin: 2em 0;
+}
+
+.article-body figure img,
+.article-body img,
+.doc figure img,
+.doc img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.article-body figcaption,
+.doc figcaption {
+  margin-top: 0.6em;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.article-body video,
+.doc video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: #000;
+}
+
 /* ---------- Rendered docs (markdown previews) ---------- */
 .doc {
   max-width: 920px;
