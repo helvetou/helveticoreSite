@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render docs/edgestream-gw/*.md into styled HTML previews.
+"""Render docs/<project>/*.md into styled HTML previews.
 
 Self-contained (no external markdown library). Re-run whenever the source
 markdown documents change: it overwrites each matching .html next to its .md.
@@ -9,7 +9,56 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DOCS = ROOT / "docs" / "edgestream-gw"
+
+# --------------------------------------------------------------------------
+# Publishing config — one entry per docs folder.
+# --------------------------------------------------------------------------
+_FOLDERS = [
+    {
+        "dir": ROOT / "docs" / "edgestream-gw",
+        "project_label": "EdgeStream-GW",
+        "link_map": {
+            "REQ-28nov2026": "EdgeStreamGWREQ-28nov2026",
+            "RTM-28nov2026": "EdgeStreamGWRTM-28nov2026",
+            "SDD-28nov2026": "EdgeStreamGWSDD-28nov2026",
+            "SBOM-28nov2026": "EdgeStreamGWSBOM-28nov2026",
+            "decision-log-28nov2026": "EdgeStreamGWdecision-log-28nov2026",
+            "decision-log": "EdgeStreamGWdecision-log-28nov2026",
+            "RTM": "EdgeStreamGWRTM-28nov2026",
+            "volume_reduction_report-28nov2026": "EdgeStreamGWvolume_reduction_report-28nov2026",
+            "tutorial-milestone-1-28nov2026": "EdgeStreamGWtutorial-milestone-1-28nov2026",
+        },
+    },
+    {
+        "dir": ROOT / "docs" / "fog-crypto-core",
+        "project_label": "Fog-Crypto Core",
+        "link_map": {
+            "REQ-28nov2026": "FogCryptoCoreREQ-28nov2026",
+            "RTM-28nov2026": "FogCryptoCoreRTM-28nov2026",
+            "SDD-28nov2026": "FogCryptoCoreSDD-28nov2026",
+            "ICD-28nov2026": "FogCryptoCoreICD-28nov2026",
+            "decision-log-28nov2026": "FogCryptoCoredecision-log-28nov2026",
+            "cmmi-synthesis-28nov2026": "FogCryptoCorecmmi-synthesis-28nov2026",
+            "testbench-28nov2026": "FogCryptoCoretestbench-28nov2026",
+            "performance-28nov2026": "FogCryptoCoreperformance-28nov2026",
+            "README-28nov2026": "FogCryptoCoreREADME-28nov2026",
+            "cmmi-charter": "../edgestream-gw/cmmi-charter",
+        },
+    },
+    {
+        "dir": ROOT / "docs" / "netsentry-iot",
+        "project_label": "NetSentry-IoT",
+        "link_map": {
+            "REQ-28nov2026": "NetSentryREQ-28nov2026",
+            "RTM-28nov2026": "NetSentryRTM-28nov2026",
+            "SDD-28nov2026": "NetSentrySDD-28nov2026",
+            "decision-log-28nov2026": "NetSentrydecision-log-28nov2026",
+            "testbench-28nov2026": "NetSentrytestbench-28nov2026",
+            "README-28nov2026": "NetSentryREADME-28nov2026",
+            "cmmi-charter": "../edgestream-gw/cmmi-charter",
+        },
+    },
+]
 
 HEADER = """<header class="site-header">
   <div class="container header-inner">
@@ -85,18 +134,8 @@ FOOTER = """<footer class="site-footer">
 # --------------------------------------------------------------------------
 _LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
-# Source-repo document names -> published file names (same folder).
-_LINK_MAP = {
-    "REQ-11nov2026": "EdgeStreamGWREQ-11nov2026",
-    "RTM-11nov2026": "EdgeStreamGWRTM-11nov2026",
-    "SDD-11nov2026": "EdgeStreamGWSDD-11nov2026",
-    "decision-log-11nov2026": "EdgeStreamGWdecision-log-11nov2026",
-    "decision-log": "EdgeStreamGWdecision-log-11nov2026",
-    "SBOM-11nov2026": "EdgeStreamGWSBOM-11nov2026",
-    "volume_reduction_report-11nov2026": "EdgeStreamGWvolume_reduction_report-11nov2026",
-    "tutorial-milestone-1-11nov2026": "EdgeStreamGWtutorial-milestone-1-11nov2026",
-    "RTM": "EdgeStreamGWRTM-11nov2026",
-}
+# Source-repo document names -> published file names. Set per folder in main().
+_LINK_MAP = {}
 
 
 def _inline(text: str) -> str:
@@ -326,7 +365,7 @@ def _first_heading(md: str) -> str:
     return "Document"
 
 
-def build_page(stem: str, md: str) -> str:
+def build_page(stem: str, md: str, project_label: str) -> str:
     title = _first_heading(md)
     content = render_md(md)
     return f"""<!DOCTYPE html>
@@ -335,7 +374,7 @@ def build_page(stem: str, md: str) -> str:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} · Helveticore Docs</title>
-  <meta name="description" content="EdgeStream-GW technical document — {title}, rendered from the source markdown.">
+  <meta name="description" content="{project_label} technical document — {title}, rendered from the source markdown.">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
@@ -361,13 +400,16 @@ def build_page(stem: str, md: str) -> str:
 
 
 def main():
-    md_files = sorted(DOCS.glob("*.md"))
-    for p in md_files:
-        md = p.read_text(encoding="utf-8")
-        html = build_page(p.stem, md)
-        out = p.with_suffix(".html")
-        out.write_text(html, encoding="utf-8")
-        print(f"rendered {out.relative_to(ROOT)}")
+    for folder in _FOLDERS:
+        global _LINK_MAP
+        _LINK_MAP = folder["link_map"]
+        md_files = sorted(folder["dir"].glob("*.md"))
+        for p in md_files:
+            md = p.read_text(encoding="utf-8")
+            html = build_page(p.stem, md, folder["project_label"])
+            out = p.with_suffix(".html")
+            out.write_text(html, encoding="utf-8")
+            print(f"rendered {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

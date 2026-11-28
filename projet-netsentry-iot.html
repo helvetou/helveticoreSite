@@ -48,20 +48,20 @@
         <p class="lede">An autonomous software probe for <strong>anomaly detection</strong> and
           <strong>IoT protocol auditing</strong>. Positioning: regulatory compliance
           (<strong>NIS2 / GDPR</strong>) and cyber hardening of distributed industrial sensor
-          fleets.</p>
+          fleets — with no Cloud signature dependency.</p>
         <div style="margin-top:16px">
-          <span class="status status-init"><span class="status-dot" aria-hidden="true"></span>Phase: framing — structure initialized</span>
+          <span class="status status-build"><span class="status-dot" aria-hidden="true"></span>Phase: MVP complete — spec Rev 1.0 + full pipeline (28 tests green)</span>
         </div>
       </div>
 
       <div class="kpi-banner" style="margin-bottom:40px">
         <div class="kpi">
           <div class="kpi-value"><em>&lt;&nbsp;5&nbsp;ms</em></div>
-          <div class="kpi-label">malicious packet detection and isolation at the edge</div>
+          <div class="kpi-label">detection + isolation target at the edge (on-hardware benchmark pending)</div>
         </div>
         <div class="kpi">
           <div class="kpi-value"><em>No Cloud</em></div>
-          <div class="kpi-label">local detection, no dependency on a hosted signature database</div>
+          <div class="kpi-label">local detection — no dependency on a hosted signature database</div>
         </div>
       </div>
 
@@ -72,16 +72,17 @@
             <li><strong>Developed by</strong> — Helveticore OÜ (Estonia)</li>
             <li><strong>Maturity</strong> — CMMI Level 3 “Defined”</li>
             <li><strong>Compliance</strong> — NIS2 / GDPR</li>
-            <li><strong>Analysis engine</strong> — Scapy (deep inspection)</li>
+            <li><strong>Analysis engine</strong> — Scapy (deep inspection) + nftables (isolation)</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Sub-projects (src/)</h3>
+          <h3>Implemented pipeline</h3>
           <ul class="clean-list">
-            <li><code>packet-engine/</code> — packet analysis based on Scapy.</li>
-            <li><code>protocol-inspection/</code> — deep inspection of MQTT, HTTP, Zigbee.</li>
-            <li><code>attack-simulator/</code> — traffic generator and attack-source simulator.</li>
-            <li><code>anomaly-detection/</code> — local behavioral analysis: spoofing and DoS.</li>
+            <li><code>packet-engine/</code> — capture (Scapy) + isolation (nftables / mock).</li>
+            <li><code>protocol-inspection/</code> — MQTT + HTTP decode, fail-fast.</li>
+            <li><code>anomaly-detection/</code> — local behavioral detection: DoS + identity spoofing.</li>
+            <li><code>attack-simulator/</code> — deterministic attack replay.</li>
+            <li><code>incident-log/</code> — NIS2/GDPR journal (JSONL, metadata-only).</li>
           </ul>
         </div>
       </div>
@@ -91,26 +92,29 @@
         <div class="card">
           <h3>Milestones</h3>
           <ul class="clean-list">
-            <li>1 · Virtual test bench: simulated IoT traffic + replayable attack scenarios.</li>
-            <li>2 · MQTT/HTTP/Zigbee protocol inspection on replayed captures.</li>
-            <li>3 · Spoofing/DoS behavioral detection with latency measurement.</li>
-            <li>4 · &lt; 5 ms isolation and NIS2 / GDPR compliance reports.</li>
+            <li>M1 · Virtual test bench — simulated IoT traffic + replayable attacks — <strong>done</strong>.</li>
+            <li>M2 · MQTT/HTTP protocol inspection (TDD) — <strong>done</strong>.</li>
+            <li>M3 · Spoofing/DoS behavioral detection — <strong>done</strong>.</li>
+            <li>M4 · Isolation + NIS2/GDPR incident log + probe glue — <strong>done</strong>.</li>
+            <li>Phase 2 · Live Scapy/nftables backends, Zigbee decode, TCP reassembly, &lt; 5 ms on-hardware bench.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Key risks (RSK)</h3>
           <ul class="clean-list">
-            <li><strong>False positives</strong> — mitigated by local learning/calibration and traceable thresholds.</li>
-            <li><strong>Detection evasion on encrypted protocols</strong> — to be documented as a limitation.</li>
-            <li><strong>Probe network/CPU footprint</strong> — &lt; 5 ms detection requires a fast path.</li>
+            <li><strong>False positives</strong> — mitigated by local baselines + tunable, versioned thresholds.</li>
+            <li><strong>Detection evasion on encrypted protocols</strong> — documented as a metadata-only limitation (Phase 2).</li>
+            <li><strong>Probe footprint</strong> — bounded (&lt; 10 % CPU, &lt; 256 MiB RSS) by acceptance criteria.</li>
           </ul>
         </div>
       </div>
 
       <div class="note" style="margin-top:32px">
-        <strong>Current state:</strong> the project's CMMI structure is initialized (requirements,
-        design, test bench, performance) and the sub-projects are defined. Detailed artifacts remain
-        to be written.
+        <strong>Current state:</strong> the MVP is fully wired and test-first — a local probe that
+        decodes MQTT/HTTP, detects DoS and identity spoofing, isolates offenders, and writes a
+        NIS2/GDPR-compliant incident journal with no Cloud dependency. <strong>28 tests green.</strong>
+        Phase 2 covers the live ScapyCapture/NftIsolation backends, Zigbee inspection, TCP
+        reassembly and the &lt; 5 ms on-hardware benchmark.
       </div>
     </div>
   </section>

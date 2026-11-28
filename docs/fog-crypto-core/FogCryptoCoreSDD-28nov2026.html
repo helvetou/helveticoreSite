@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fog-Crypto Core — System and Software Design Description (SDD, IEEE 1016) · Helveticore Docs</title>
+  <meta name="description" content="Fog-Crypto Core technical document — Fog-Crypto Core — System and Software Design Description (SDD, IEEE 1016), rendered from the source markdown.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../../index.html">Home</a></li>
+        <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="../../blog/index.html">Blog</a></li>
+        <li><a href="../../methode.html">Method</a></li>
+        <li><a href="../../documentation.html" aria-current="page">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="doc">
+        <a class="article-back" href="../../documentation.html">← Back to documentation</a>
+<blockquote>Snapshot of projects/fog-crypto-core/design/SDD.md — 28 Nov 2026</blockquote>
+<h1>Fog-Crypto Core — System and Software Design Description (SDD, IEEE 1016)</h1>
+<blockquote>Project instance of <code>process/templates/sdd-ieee1016.md</code> — CMMI-DEV v2.0, Level 3. This document realizes the Technical Solution (TS) practice area and closes the hardware, software, and security findings of <code>requirements/Audit  Fog-Crypto Core.docx</code> and engineering reviews #1–#4. Requirements are traced in <code>requirements/RTM.md</code>; the HW/SW boundary contract is <code>design/ICD.md</code>. Revision 1.4.</blockquote>
+<h2>1. System overview and strategic alignment</h2>
+<p>Fog-Crypto Core is a PL/PS accelerator for an embedded-Linux IoT gateway (Zynq UltraScale+ MPSoC, baseline <strong>ZU3EG</strong>). Its role is data integrity and confidentiality <strong>at the source</strong>: authenticated encryption at line rate and sensor signal pre-processing on the FPGA fabric, offloading the Cortex-A53 by ≥ 2× in the MVP (÷ 10 in Phase 2).</p>
+<p>Strategic KPIs (targets in <code>requirements/REQ.md</code>): host CPU ÷ 2 (PERF-001), 100 MbE line-rate encryption (PERF-002), bounded latency on both crypto and sensor paths (PERF-003).</p>
+<blockquote><strong>MVP vs Phase 2 (Rev 2.0)</strong>: this SDD describes the <strong>MVP (Phase 1) baseline</strong> (100 MbE, ÷ 2, ≥ 150 MHz, unmasked AES-256-GCM, BBRAM key, CAVP, simple VFIO). The Phase 2 hardening backlog (1 GbE, ÷ 10, DPA/FIPS, CSU PUF + AES-256-KW + RTL TZ filter, PMD/batching, SFVC784, 250 MHz) is in <code>REQ.md</code> §2.1 and is not required for the MVP.</blockquote>
+<h2>2. IEEE 1016 definitions</h2>
+<ul>
+<li><strong>PL / PS</strong> — Programmable Logic / Processing System (Cortex-A53, PetaLinux).</li>
+<li><strong>Data plane / Control plane</strong> — packet fast path (100 % C) vs slow path (&lt; 100 Hz, Python).</li>
+<li><strong>SG-DMA</strong> — Scatter-Gather DMA (descriptor rings, coherent, split AxCACHE).</li>
+<li><strong>CSU / BBRAM / eFUSE / PUF / KEK</strong> — Zynq security primitives for black-key storage + key wrapping.</li>
+<li><strong>RTL TrustZone filter</strong> — dedicated PL slave-side IP enforcing <code>AxPROT[1] == 1'b0</code> (not PG293).</li>
+<li><strong>ICD</strong> — Interface Control Document (<code>design/ICD.md</code>).</li>
+<li><strong>CDC / XDC</strong> — Clock Domain Crossing / timing constraints.</li>
+<li><strong>Nonce/IV</strong> — 96-bit AES-GCM IV = <code>32b session salt ‖ 64b HW monotonic counter</code>.</li>
+<li><strong>PL_PS_IRQ0/IRQ1</strong> — ZynqMP PL-to-PS interrupt lines (sensor / crypto).</li>
+</ul>
+<p>Stakeholders: Helveticore OÜ engineering, the gateway integrator, and the security reviewer (IEC 62443 / FIPS 140-3 alignment).</p>
+<h2>3. Architectural viewpoints</h2>
+<h3>3.1 Hardware/software partitioning</h3>
+<p>High-rate packet and sensor streams execute strictly in PL hardware or core-pinned compiled C (SW-001). Python (SW-002) is isolated to slow-path supervision, telemetry, ARP resolution via lockless IPC, and threshold configuration.</p>
+<div class="table-wrap"><table><thead><tr><th>Concern</th><th>PL (hardware)</th><th>PS (software)</th></tr></thead><tbody><tr><td>AES-256-GCM</td><td>enclave + GHASH + nonce counter</td><td>key provisioning via CSU/KEK only</td></tr><tr><td>DSP (CIC, moving avg)</td><td>filter pipeline + threshold alert</td><td>threshold configuration</td></tr><tr><td>Data movement</td><td>SG-DMA + Status/Submission rings</td><td>VFIO driver + C data plane</td></tr><tr><td>Network L2/PHY</td><td>PL MAC (PAUSE, tx_er)</td><td>MDIO via netlink/VFIO; ARP via IPC</td></tr></tbody></table></div>
+<h3>3.2 PS/PL boundary and AXI topology</h3>
+<p>SG-DMA is routed through the coherent <strong>S_AXI_HPCx_FPD</strong> ports (CCI-400 + SMMU/IOMMU). <code>S_AXI_HPC</code> is <strong>ACE-Lite "I/O coherent — no L2 allocation"</strong> (UG1085), so no <code>AxCACHE</code> value makes it allocate new L2 lines; the descriptor rings are therefore either <strong>OCM-resident (256 KB via SMMU)</strong> or read in <strong>batches of B ≥ 8</strong> with <code>prfm pldl1keep</code> / <code>dc zva</code> (bounded <code>L2D_CACHE_REFILL</code> ≤ 0.25/packet). Bulk payload writes use <code>AxCACHE = 4'b1010</code> (Write-Through, Read-Allocate only — no Write-Allocate). Plus <code>AxUSER[0] = 1'b1</code>, <code>AxPROT = 3'b010</code> (hard-wired on the SG-DMA master), and Device-Tree <code>dma-coherent</code>. The full register/descriptor/IV/IRQ contract is <code>design/ICD.md</code>.</p>
+<h3>3.3 Data paths and line-rate model</h3>
+<ul>
+<li><strong>Sensor path</strong> (DSP): FMC LPC ADC → HP-bank 1.8 V capture (<code>IDELAYE3</code>/<code>ISERDESE3</code>) → CIC /
+moving-average → pre/post-trigger sample FIFO → dedicated <strong><code>PL_PS_IRQ0</code></strong> (≤ 2 µs) + AXI-Lite
+status/telemetry.</li>
+<li><strong>Crypto path</strong>: Ethernet <strong>100 MbE</strong> ingress (PS GEM via coherent DMA <strong>or</strong> dual-port PL MAC) →
+AES-256-GCM enclave → coherent SG-DMA → PL MAC (hardware 802.3x PAUSE + <code>tx_er</code> fail-safe
+poisoning) → egress. Reference line = 100 MbE (≥ 0.149 Mpps @ 64 B; ≥ 97.5 Mbps L2 goodput @
+1518 B); 1 GbE is Phase 2.</li>
+</ul>
+<h3>3.4 Security architecture and key management</h3>
+<ul>
+<li>Root of trust: ZynqMP <strong>CSU hardware PUF</strong> (XAPP1333) + <code>RSA_EN</code>/<code>ENC_ONLY</code> eFUSEs decrypt a
+<strong>per-board Black Key Blob</strong> at boot (TF-A EL3) — never a constant KEK shared across the fleet.</li>
+<li>Session keys are wrapped with <strong>AES-256-KW (NIST SP 800-38F)</strong>, travel <strong>KEK-wrapped</strong> over a
+TrustZone Secure-World APB channel, and are unwrapped <strong>only inside the PL enclave</strong> (never clear
+on AXI/APB). The key aperture is isolated on <strong><code>M_AXI_HPM0_LPD</code></strong> and fronted by a **dedicated RTL
+AXI4-Lite TrustZone filter** (<code>s_axi_awprot[1]==0</code> / <code>s_axi_arprot[1]==0</code>, else <code>SLVERR</code> +
+<code>WSTRB=0</code>) — <strong>not</strong> the Xilinx AXI Protocol Firewall (PG293, an anti-hang IP that does not filter
+<code>AxPROT</code>). Tamper → flip-flop zeroization.</li>
+<li><strong>96-bit IV</strong> = <code>Session_Epoch_Salt[31:0] ‖ HW_Monotonic_Counter[63:0]</code> (NIST SP 800-38D);
+eFUSEs never written at runtime; session-key rotation on warm reboot / partial reconfig.</li>
+<li><strong>Fail-safe + Store-and-Forward</strong>: decryption holds plaintext in a BRAM FIFO until <code>tag_ok</code>, and
+purges it silently on tag failure (NIST SP 800-38D §5.2.2); on truncation / parity-KAT fault /
+tag mismatch → halt output, zeroize state, <code>ERR_CRYPTO_FAULT</code>, and <code>tx_er</code> FCS poisoning.</li>
+</ul>
+<h3>3.5 Signal integrity and clocking</h3>
+<ul>
+<li><strong>CDC</strong>: async FIFOs + 2-FF synchronizers; scoped XDC with <code>set_bus_skew</code> on Gray pointers.</li>
+<li><strong>FMC LPC</strong>: VADJ = 1.8 V; package <strong>XCZU3EG-SFVC784</strong> (3 HP banks = 156 HP pins); high-speed ADC
+LVDS lines wired <strong>exclusively to HP banks</strong> (native <code>IDELAYE3</code>/<code>ISERDESE3</code>) with **no
+level-shifters on native 1.8 V LVDS pairs**; only 2.5/3.3 V CMOS inputs use SN74AXC/AVC shifters;
+<strong>HD banks restricted to slow GPIOs ≤ 10 MHz</strong>. ZU3EG has <strong>0 GTH transceivers</strong>, so the PL MAC is
+RGMII (1.8 V) or SGMII-over-LVDS on an HP bank (decision D-13).</li>
+<li><strong>SWaP/timing</strong>: ≤ 70 % on ZU3EG (≤ 49 392 LUTs / ≤ 252 DSP / ≤ 151 BRAM); WNS ≥ 0 ns @ <strong>≥ 150 MHz</strong>
+(250 MHz is Phase 2); gated by the OOC synthesis of the crypto core (the ≤ 15 000 LUT masked-enclave
+budget is Phase 2).</li>
+</ul>
+<h2>4. Modular decomposition</h2>
+<h3>4.1 PL — crypto enclave (AES-256-GCM + GHASH + firewall)</h3>
+<p>Right-sized masked AES-256 (iterative / 2-round-per-cycle, <strong>≥ 1 block / 16 cycles</strong> ≈ 2 Gbps) + <strong>single 4-stage pipelined GF(2¹²⁸) GHASH</strong> using <strong>H⁴ across interleaved blocks</strong> (or 4-cycle iterative reduction). 2-share DOM masking with <strong>≥ 256 bits/cycle fresh entropy</strong> + LFSR clock jitter; <strong>masked GHASH subkey H = H0 ⊕ H1</strong>; <code>(<em> DONT_TOUCH = "yes" </em>)</code> + post-synthesis TCL check against share merging; 96-bit IV (<code>salt ‖ counter</code>); store-and-forward <code>tag_ok</code> gate; <code>tx_er</code> fail-safe; <strong>RTL AXI4-Lite TrustZone filter</strong> (not PG293) on the key path. Traces to <code>src/crypto-engines/</code>.</p>
+<h3>4.2 PL — DSP pre-processing (CIC + threshold alert)</h3>
+<p>CIC / moving-average pipeline on the FMC LPC ADC stream, fixed-point; threshold crossing asserts <code>PL_PS_IRQ0</code> (≤ 2 µs) and freezes a pre/post-trigger sample window in BRAM, readable via AXI-Lite. Traces to <code>src/crypto-engines/</code> (DSP).</p>
+<h3>4.3 PL — SG-DMA engine + descriptor rings</h3>
+<p>Scatter-Gather DMA with <strong>split Status (HW-write-only) / Submission (SW-write-only) rings</strong>, 64-byte cache-line aligned, <strong>OCM-resident or batched (B ≥ 8) with prefetch</strong> (HPC does not allocate L2), interrupt coalescing (N descriptors / T µs) on the crypto path + NAPI-style polling. Traces to <code>src/rtl/</code>.</p>
+<h3>4.4 PS — kernel driver (VFIO)</h3>
+<p><code>vfio-platform</code> + <code>libvfio</code> across all PL apertures; IOMMU groups; <strong>no UIO, no <code>/dev/mem</code></strong>. Traces to <code>src/host-integration/</code>.</p>
+<h3>4.5 PS — data-plane middleware (C)</h3>
+<p>Isolated (<code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>), core-pinned, <code>SCHED_FIFO</code>; drives SG-DMA + PL MAC via VFIO; PMD uses <code>ldar</code>/<code>stlr</code> with <strong>zero syscalls</strong>; the <strong>doorbell MMIO is amortized over B ∈ [8, 32] descriptor batches</strong>; the <strong>EtherType is carried in the Status Ring</strong> (no DDR4 payload read to classify control vs data); the <code>vfio-platform</code> device provides a <strong><code>vfio_reset_handler</code></strong> kernel module; punt of ARP (<code>0x0806</code>) / LLDP (<code>0x88CC</code>) via a lockless POSIX shared-memory ring. Traces to <code>src/host-integration/</code>.</p>
+<h3>4.6 PS — control plane (Python / control daemon)</h3>
+<p>Supervision, telemetry, key-rotation trigger, DSP threshold config, <code>PL_PS_IRQ0</code> alert handling, and PHY MDIO (kernel <code>mdio_bus</code>/<code>netlink</code> or shared VFIO aperture — never <code>/dev/uio</code>); ARP processed via the lockless IPC ring; <strong>IEEE 802.3x PAUSE handled 100 % in the PL MAC hardware</strong>. Traces to <code>src/host-integration/</code> (control).</p>
+<h2>5. Resilience and local loop</h2>
+<p>The sensor path is a local fast loop (PL filter + threshold detect + <code>PL_PS_IRQ0</code>, no CPU/cloud dependency). The crypto path is fail-safe (fault → halt + zeroize + <code>tx_er</code> poisoning). Key material survives power cycles in the CSU/BBRAM; eFUSEs are never written at runtime.</p>
+<h2>6. Decision log (DAR)</h2>
+<p>Structuring decisions are recorded in <code>design/decision-log.md</code> (D-1 … D-15): reference line, target FPGA, AES sizing, key management + firewall, DMA caching, driver model, data-plane language, build, memory model, nonce construction, 64-byte polling, FMC bank routing, network fail-safe, L2/PHY split, and DSP sensor alert path.</p>
+<h2>7. Document control and traceability</h2>
+<ul>
+<li><strong>Verification</strong>: UVM + SVA + coverage ≥ 95 % + fault injection (VV-001), golden-model
+co-simulation (VV-002), HIL benchmark with PMU counters (VV-003).</li>
+<li><strong>Traceability</strong>: bidirectional matrix in <code>requirements/RTM.md</code>.</li>
+<li><strong>Interface contract</strong>: <code>design/ICD.md</code>.</li>
+<li><strong>Measurement</strong>: KPI evidence archived in <code>performance/</code>.</li>
+<li><strong>Revision history &amp; approvals</strong>: tracked in Git; changes to frozen acceptance criteria are DAR
+decisions.</li>
+</ul>
+        <p class="faint doc-source">Source: <a href="FogCryptoCoreSDD-28nov2026.md">raw markdown</a> — published as-is from the source repository.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="../../blog/index.html">Blog</a></li>
+          <li><a href="../../methode.html">Method</a></li>
+          <li><a href="../../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

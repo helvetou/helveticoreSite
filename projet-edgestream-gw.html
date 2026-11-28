@@ -50,7 +50,7 @@
           and the Cloud. It intercepts real-time streams, processes them locally and prevents
           bottlenecks in harsh industrial environments.</p>
         <div style="margin-top:16px">
-          <span class="status status-build"><span class="status-dot" aria-hidden="true"></span>Phase: implementation — Milestone 1 sealed (KPI −96% measured)</span>
+          <span class="status status-build"><span class="status-dot" aria-hidden="true"></span>Phase: implementation — software milestones M0–M8 complete (M8 PL RTL done, board integration pending)</span>
         </div>
       </div>
 
@@ -82,7 +82,7 @@
         </div>
         <div class="kpi">
           <div class="kpi-value"><em>&lt;&nbsp;50&nbsp;ms</em></div>
-          <div class="kpi-label">local actuation latency (fast path, no Cloud round-trip)</div>
+          <div class="kpi-label">local actuation latency — measured max 0.48 ms (M5, PS dispatch)</div>
         </div>
       </div>
 
@@ -135,8 +135,9 @@
           <h3><code>edge-analytics</code></h3>
           <ul class="clean-list">
             <li><strong>PL</strong> (<code>pl/</code>) — digital noise filtering + FFT on the FPGA
-              fabric, continuously; AXI stream/memory-mapped towards the PS. Planned: Verilog /
-              SystemVerilog RTL and/or Vitis HLS.</li>
+              fabric, continuously; AXI stream/memory-mapped towards the PS. Implemented:
+              <code>edge_filter.sv</code> (moving-average decimator + raw-sample <code>breach</code>
+              comparator, Verilator + cocotb, 5 tests); FFT deferred to Phase 2.</li>
             <li><strong>PS</strong> (<code>ps/</code>) — containerized Python microservice applying
               time-window aggregation (RMS, min/max, deduplication), built with TDD.</li>
           </ul>
@@ -261,6 +262,70 @@
             <dt>Requirement</dt><dd>REQ-001b</dd>
           </dl>
         </div>
+        <div class="decision">
+          <p class="d-title">Decision 11 — Ingestion Core: async broker architecture</p>
+          <dl>
+            <dt>Verdict</dt><dd><code>asyncio</code> fan-out broker — one bounded <code>asyncio.Queue</code> per subscriber, lossless with back-pressure.</dd>
+            <dt>Rationale</dt><dd>stdlib, no new dependency; a bounded queue with blocking <code>put</code> is the canonical lossless back-pressure primitive.</dd>
+            <dt>Requirement</dt><dd>REQ-007, REQ-008</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 12 — Northbound MQTT + Sparkplug B: Build vs Reuse</p>
+          <dl>
+            <dt>Verdict</dt><dd><span class="verdict verdict-reuse">REUSE</span> <code>paho-mqtt</code> + Eclipse Sparkplug B Protobuf; BUILD the thin <code>Frame</code>→Sparkplug adapter.</dd>
+            <dt>Rationale</dt><dd>MQTT and Protobuf are wire standards; the proprietary value and Fail-Fast boundary is the <code>Frame</code>→Sparkplug mapping.</dd>
+            <dt>Requirement</dt><dd>REQ-007</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 13 — Local Action Engine (PS): synchronous fast path</p>
+          <dl>
+            <dt>Verdict</dt><dd>Synchronous, non-blocking dispatch with an injectable <code>ActuatorDriver</code> (no event-loop yield, no Cloud call).</dd>
+            <dt>Rationale</dt><dd>The &lt; 50 ms budget is dominated by OS/interrupt latency; synchronous dispatch keeps the path deterministic and measurable.</dd>
+            <dt>Requirement</dt><dd>REQ-003</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 14 — Store-and-Forward: SQLite FIFO buffer + resumable replay</p>
+          <dl>
+            <dt>Verdict</dt><dd><span class="verdict verdict-reuse">REUSE SQLite</span> — stdlib <code>sqlite3</code> FIFO, delete-after-success, throttled replay.</dd>
+            <dt>Rationale</dt><dd>SQLite is serverless + ACID, so it survives power loss with no external broker dependency.</dd>
+            <dt>Requirement</dt><dd>REQ-002, REQ-008</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 15 — Deployment: two-container stack + rolling OTA</p>
+          <dl>
+            <dt>Verdict</dt><dd><code>gateway</code> + <code>mosquitto</code> images; zero-config via <code>${VAR:-default}</code>; OTA recreates only the gateway.</dd>
+            <dt>Rationale</dt><dd>The split isolates the broker and gives durable, non-lossy rolling updates (SQLite volume persists across recreate).</dd>
+            <dt>Requirement</dt><dd>REQ-005, REQ-006</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 16 — DLMS/COSEM framing: COSEM-TCP first</p>
+          <dl>
+            <dt>Verdict</dt><dd>COSEM-TCP first; HDLC deferred.</dd>
+            <dt>Rationale</dt><dd>Ethernet/TCP matches the industrial-IoT fleet and the already-implemented Modbus TCP; the adapter is framing-agnostic.</dd>
+            <dt>Requirement</dt><dd>REQ-004, REQ-008</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 17 — DLMS/COSEM adapter: reference subset</p>
+          <dl>
+            <dt>Verdict</dt><dd>BUILD the A-XDR decoder + OBIS mapping + Fail-Fast <code>DlmsAdapter</code>; REUSE Gurux for framing/association/security.</dd>
+            <dt>Rationale</dt><dd>A rushed full stack would violate the Fail-Fast guarantee (Decision 2); the subset proves the DLMS path end-to-end.</dd>
+            <dt>Requirement</dt><dd>REQ-004.7</dd>
+          </dl>
+        </div>
+        <div class="decision">
+          <p class="d-title">Decision 18 — Edge Analytics PL: moving-average decimator first</p>
+          <dl>
+            <dt>Verdict</dt><dd><code>edge_filter.sv</code> — moving-average decimator + raw-sample <code>breach</code> comparator; FFT deferred to Phase 2.</dd>
+            <dt>Rationale</dt><dd>The decimator carries the −75 % volume KPI with a DSP-free adder path; a pipelined FFT adds no volume reduction on its own.</dd>
+            <dt>Requirement</dt><dd>REQ-001a, REQ-003</dd>
+          </dl>
+        </div>
       </div>
 
       <!-- Traceability -->
@@ -292,12 +357,15 @@
         <div class="card">
           <h3>Milestones (MILESTONES.md)</h3>
           <ul class="clean-list">
-            <li>M0 · Baseline — <strong>done</strong> (66 tests pass; technical report regenerable).</li>
-            <li>M1 · Volume-reduction KPI — <strong>done</strong> (96.07% measured, target ≥ 75%).</li>
-            <li>M2 · Ingestion Core (async broker, TDD) — <strong>next</strong>.</li>
-            <li>M3–M6 · Northbound MQTT + Sparkplug B, Store-and-Forward SQLite, Local Action Engine (&lt; 50 ms), Deployment.</li>
-            <li>M7 · DLMS/COSEM adapter (Decision 9) — M8 · Edge Analytics PL + PS/PL integration.</li>
-            <li>M9 · Fog-Crypto Core spec — M10 · NetSentry-IoT spec.</li>
+            <li>M0–M1 · Baseline + volume-reduction KPI — <strong>done</strong> (96.07 % measured, target ≥ 75 %).</li>
+            <li>M2 · Ingestion Core (async fan-out broker) — <strong>done</strong>.</li>
+            <li>M3 · Northbound MQTT + Sparkplug B — <strong>done</strong> (real-broker integration).</li>
+            <li>M4 · Store-and-Forward (SQLite) — <strong>done</strong> (durable, ordered, throttled replay).</li>
+            <li>M5 · Local Action Engine (PS) — <strong>done</strong> (max 0.48 ms, target &lt; 50 ms).</li>
+            <li>M6 · Deployment (Docker/Compose + rolling OTA) — <strong>done</strong>.</li>
+            <li>M7 · DLMS/COSEM adapter — <strong>done</strong> (A-XDR + OBIS reference subset).</li>
+            <li>M8 · Edge Analytics PL — <strong>RTL done</strong> (edge_filter + cocotb); board PS/PL integration pending.</li>
+            <li>M9 · Fog-Crypto Core spec — M10 · NetSentry-IoT spec — <strong>pending</strong>.</li>
           </ul>
         </div>
         <div class="card">
@@ -331,12 +399,14 @@
       </div>
 
       <div class="note" style="margin-top:32px">
-        <strong>Current state:</strong> three components are implemented test-first and verified —
-        <code>protocol-adapters</code> (Modbus RTU + TCP into the canonical <code>Frame</code>),
-        <code>edge-analytics/ps</code> (window aggregation + dedup) and the 50-meter Modbus virtual
-        test bench. 66 automated tests pass (99% coverage on the adapters, 100% on Edge Analytics
-        PS). Milestone 1 is sealed: the end-to-end −75% volume KPI is measured at <strong>96.07%</strong>.
-        Next: Ingestion Core (M2), then DLMS (M7) and the PL/FPGA layer (M8).
+        <strong>Current state:</strong> all software milestones are implemented test-first and
+        verified — <code>protocol-adapters</code> (Modbus RTU/TCP + DLMS/COSEM reference),
+        <code>ingestion-core</code>, <code>northbound-publishers</code> (MQTT + Sparkplug B),
+        <code>store-and-forward</code>, <code>local-action-engine</code> (max 0.48 ms),
+        <code>deployment</code>, <code>edge-analytics/ps</code> and the <code>edge_filter</code> RTL.
+        <strong>116 Python tests + 5 cocotb tests pass.</strong> The end-to-end −75 % volume KPI is
+        measured at <strong>96.07 %</strong>. Remaining work is board-only: run the Vivado OOC
+        synthesis and the PS/PL block-design on the Puzhi ZU2CG/ZU3EG (M8).
       </div>
     </div>
   </section>

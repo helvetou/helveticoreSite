@@ -15,13 +15,13 @@ with `git checkout <tag>`; back-off with `git reset --hard <previous tag>`.
 | --- | --- | --- | --- | --- |
 | 0 | Baseline | ✅ Done | `milestone-0-baseline` | 66 tests pass; report `.docx` regenerable |
 | 1 | Volume-reduction KPI | ✅ Done | `milestone-1-volume-kpi` | ≥ 75 % northbound reduction measured & archived in `performance/` |
-| 2 | Ingestion Core | ⬜ Pending | `milestone-2-ingestion-core` | Async broker, TDD; lossless delivery + back-pressure tests |
-| 3 | Northbound MQTT + Sparkplug B | ⬜ Pending | `milestone-3-northbound-mqtt` | `Frame` adapter, integration test vs local Mosquitto |
-| 4 | Store-and-Forward SQLite | ⬜ Pending | `milestone-4-store-forward` | Simulated outage + ordered replay (REQ-002) |
-| 5 | Local Action Engine PS < 50 ms | ⬜ Pending | `milestone-5-action-engine` | p95/max latency < 50 ms bench (REQ-003) |
-| 6 | Deployment Docker/Compose/OTA | ⬜ Pending | `milestone-6-deployment` | `docker compose up` zero-config (REQ-005/006) |
-| 7 | DLMS/COSEM adapter | ⬜ Pending | `milestone-7-dlms` | Dedicated spec phase (Decision 9) + adapter behind `ProtocolAdapter` |
-| 8 | Edge Analytics PL + PS/PL integration | ⬜ Pending | `milestone-8-pl-integration` | RTL/HLS filtering + PS/PL integration on Puzhi board |
+| 2 | Ingestion Core | ✅ Done | `milestone-2-ingestion-core` | Async broker, TDD; lossless delivery + back-pressure tests |
+| 3 | Northbound MQTT + Sparkplug B | ✅ Done | `milestone-3-northbound-mqtt` | `Frame` adapter, integration test vs local broker (amqtt) |
+| 4 | Store-and-Forward SQLite | ✅ Done | `milestone-4-store-forward` | Simulated outage + ordered replay (REQ-002) |
+| 5 | Local Action Engine PS < 50 ms | ✅ Done | `milestone-5-action-engine` | p95/max latency < 50 ms bench (REQ-003) |
+| 6 | Deployment Docker/Compose/OTA | ✅ Done | `milestone-6-deployment` | `docker compose up` zero-config (REQ-005/006) |
+| 7 | DLMS/COSEM adapter | ✅ Done | `milestone-7-dlms` | Dedicated spec (Decisions 16/17) + adapter behind `ProtocolAdapter` |
+| 8 | Edge Analytics PL + PS/PL integration | 🟡 Partial | `milestone-8-pl-integration` | RTL/spec/cocotb/synth done; board PS/PL integration pending (hardware) |
 | 9 | Fog-Crypto Core spec | ⬜ Pending | `milestone-9-fog-crypto-spec` | Requirements/design/testbench plan |
 | 10 | NetSentry-IoT spec | ⬜ Pending | `milestone-10-netsentry-spec` | Requirements/design/testbench plan |
 

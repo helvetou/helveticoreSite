@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetSentry-IoT — Software Design Description (SDD, IEEE 1016) · Helveticore Docs</title>
+  <meta name="description" content="NetSentry-IoT technical document — NetSentry-IoT — Software Design Description (SDD, IEEE 1016), rendered from the source markdown.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../../index.html">Home</a></li>
+        <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="../../blog/index.html">Blog</a></li>
+        <li><a href="../../methode.html">Method</a></li>
+        <li><a href="../../documentation.html" aria-current="page">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="doc">
+        <a class="article-back" href="../../documentation.html">← Back to documentation</a>
+<blockquote>Snapshot of projects/netsentry-iot/design/SDD.md — 28 Nov 2026</blockquote>
+<h1>NetSentry-IoT — Software Design Description (SDD, IEEE 1016)</h1>
+<blockquote>Project instance of <code>process/templates/sdd-ieee1016.md</code> — CMMI-DEV v2.0, Level 3 (Defined). Revision 1.0 — aligned with <code>requirements/REQ.md</code> (MVP + Phase 2).</blockquote>
+<h2>1. System overview and strategic alignment</h2>
+<p>NetSentry-IoT is an <strong>active network cybersecurity probe</strong> deployed on (or beside) the EdgeStream-GW device. It sits on the industrial LAN, inspects IoT traffic in real time, detects malicious behavior (spoofing, DoS) and isolates offenders locally in <strong>&lt; 5 ms</strong>, with no Cloud signature dependency. It produces the incident evidence required by <strong>NIS2</strong> and respects <strong>GDPR</strong> data minimization.</p>
+<p>Target KPIs: detection + isolation <strong>&lt; 5 ms</strong>; <strong>no Cloud signature dependency</strong>.</p>
+<h2>2. IEEE 1016 definitions</h2>
+<div class="table-wrap"><table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody><tr><td><strong>Probe</strong></td><td>the NetSentry-IoT software component, attached to a LAN span/tap interface.</td></tr><tr><td><strong>Frame / packet</strong></td><td>a captured Ethernet/IP datagram (Ethernet frame, stripped to its payload for analysis).</td></tr><tr><td><strong>Detection</strong></td><td>the local decision that a traffic pattern is anomalous (spoofing or DoS).</td></tr><tr><td><strong>Isolation</strong></td><td>the local action that blocks or alarms the offending source.</td></tr><tr><td><strong>Fast path</strong></td><td>the latency-critical <code>capture → decode → detect → act</code> path (&lt; 5 ms).</td></tr></tbody></table></div>
+<p>Stakeholders: OT/security operators (incident response), compliance officers (NIS2/GDPR), and the EdgeStream-GW platform (co-residency, footprint).</p>
+<h2>3. Architectural viewpoints</h2>
+<ul>
+<li><strong>Deployment</strong>: a single Python process co-located with EdgeStream-GW; capture via a packet
+library (Scapy/raw AF_PACKET) on a dedicated interface (see decision D-1).</li>
+<li><strong>Network boundaries</strong>: one ingress (mirror/tap port). No southbound dependency; the isolation
+action targets the local firewall. No egress required for detection (SEC-001).</li>
+<li><strong>Component integration (CBSE)</strong>: reuse proven bricks for capture and protocol parsing; build the
+proprietary detection/isolation logic in-house (TDD).</li>
+<li><strong>HW/SW partitioning</strong>: pure software in the MVP; FPGA acceleration is out of scope (§4 REQ.md).</li>
+</ul>
+<h2>4. Modular pipeline</h2>
+<pre><code>capture ─▶ decode ─▶ detect ─▶ decide ─▶ act (isolation)
+   │                     │
+   └─────────────────────┴──▶ report (incident log, NIS2/GDPR)</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Component (<code>src/</code>)</th><th>Responsibility</th><th>Traced reqs</th></tr></thead><tbody><tr><td><code>packet-engine/</code></td><td>capture + BPF filter; isolation action dispatch</td><td>FUNC-001, FUNC-005, ROB-002</td></tr><tr><td><code>protocol-inspection/</code></td><td>MQTT / HTTP (Zigbee in Phase 2) field decoders</td><td>FUNC-002, FUNC-003, FUNC-006</td></tr><tr><td><code>anomaly-detection/</code></td><td>local baselines + thresholds for spoofing / DoS</td><td>FUNC-004, SEC-001, ROB-001</td></tr><tr><td><code>attack-simulator/</code></td><td>deterministic traffic + attack generators</td><td>VV-001</td></tr><tr><td>(reporting)</td><td>append-only incident log + minimization</td><td>COM-002, COM-003</td></tr></tbody></table></div>
+<h2>5. Resilience and local loop</h2>
+<ul>
+<li><strong>Fast path</strong>: the <code>detect → act</code> loop is fully local and non-blocking (no network/disk I/O),
+meeting the &lt; 5 ms bound (PERF-001).</li>
+<li><strong>Graceful degradation</strong>: malformed traffic is quarantined, never fatal (ROB-002); encrypted
+payloads fall back to metadata-only analysis (SEC-004, documented).</li>
+<li><strong>False-positive control</strong>: thresholds are versioned, tunable and calibrated against a clean
+baseline (ROB-001).</li>
+</ul>
+<h2>6. Decision log (DAR)</h2>
+<p>See <code>design/decision-log.md</code> (D-1 capture library, D-2 detection approach, D-3 thresholds/anti-FP, D-4 isolation mechanism, D-5 compliance report, D-6 MVP de-escalation).</p>
+<h2>7. Document control and traceability</h2>
+<ul>
+<li>Traceability: <code>requirements/RTM.md</code> (bidirectional, every Mandatory requirement → component → test).</li>
+<li>Revision history: Rev 1.0 — initial MVP baseline (2026-11-28).</li>
+<li>Approvals: per CMMI L3, frozen baseline; changes are DAR decisions.</li>
+</ul>
+        <p class="faint doc-source">Source: <a href="NetSentrySDD-28nov2026.md">raw markdown</a> — published as-is from the source repository.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="../../blog/index.html">Blog</a></li>
+          <li><a href="../../methode.html">Method</a></li>
+          <li><a href="../../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

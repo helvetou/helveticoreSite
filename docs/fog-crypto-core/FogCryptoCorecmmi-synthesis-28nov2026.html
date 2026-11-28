@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fog-Crypto Core — CMMI Level 3 Specification Synthesis · Helveticore Docs</title>
+  <meta name="description" content="Fog-Crypto Core technical document — Fog-Crypto Core — CMMI Level 3 Specification Synthesis, rendered from the source markdown.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../../index.html">Home</a></li>
+        <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="../../blog/index.html">Blog</a></li>
+        <li><a href="../../methode.html">Method</a></li>
+        <li><a href="../../documentation.html" aria-current="page">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="doc">
+        <a class="article-back" href="../../documentation.html">← Back to documentation</a>
+<blockquote>Snapshot of projects/fog-crypto-core/cmmi_synthesis_2026_11_08-2.0.md — 28 Nov 2026</blockquote>
+<h1>Fog-Crypto Core — CMMI Level 3 Specification Synthesis</h1>
+<p><strong>Date</strong>: 2026-11-08 · <strong>Rev</strong>: 2.0 (MVP/Phase-2 de-escalation + convergence freeze rule) <strong>Project</strong>: Fog-Crypto Core (FPGA hardware accelerator, HW/SW co-design) <strong>Developer</strong>: Helveticore OÜ Estonia <strong>Maturity</strong>: CMMI-DEV v2.0, Level 3 (Defined) <strong>Status</strong>: Approved — closes <code>Audit  Fog-Crypto Core.docx</code> (2.1/5) and engineering reviews #1–#5; Rev 2.0 right-sizes the scope into an <strong>MVP (Phase 1) baseline + Phase 2 hardening backlog</strong>.</p>
+<p>This document is a <strong>dated synthesis</strong> of the complete CMMI Level 3 specification set. It is generated from, and kept consistent with, the source artifacts listed in Section 8.</p>
+<hr>
+<h2>1. Purpose, scope and strategy</h2>
+<p>Fog-Crypto Core offloads two critical computations from an embedded-Linux IoT gateway CPU:</p>
+<ol>
+<li><strong>Authenticated encryption</strong> of industrial data streams (data integrity and confidentiality
+<strong>at the source</strong>).</li>
+<li><strong>Real-time signal pre-processing</strong> (CIC filtering, moving averages) of raw sensor/ADC data.</li>
+</ol>
+<p><strong>De-escalation strategy (Rev 2.0)</strong>: the earlier revision loop was escalating (each review fixed one defect but added a new micro-constraint that invited the next defect — hysteresis). Rev 2.0 breaks the loop by freezing a <strong>right-sized, industrially-relevant MVP</strong> and deferring the hardening to <strong>Phase 2</strong>. The MVP is still a real, sellable accelerator: 100 MbE covers typical IIoT edge rates (Modbus / OPC UA / MQTT aggregate &lt; 10 Mbit/s) with 10× headroom, and ÷ 2 CPU offload is a concrete, measurable win.</p>
+<p><strong>Convergence freeze rule (normative)</strong>: after this freeze, no review may add a new <code>Mandatory</code> requirement; new findings are <code>Desirable</code> / Phase 2, except a blocking security flaw or a factual correctness error (decision D-17).</p>
+<p><strong>Target platform</strong>: Zynq UltraScale+ MPSoC — baseline <strong>ZU3EG</strong> (package = board on hand; SFVC784 is Phase 2).</p>
+<p><strong>Two disjoint data paths</strong>:</p>
+<ul>
+<li><strong>Sensor path</strong> (DSP): FMC LPC ADC → HP-bank 1.8 V capture (<code>IDELAYE3</code>/<code>ISERDESE3</code>) → CIC /
+moving-average → pre/post-trigger FIFO + <code>PL_PS_IRQ0</code> threshold alert.</li>
+<li><strong>Crypto path</strong>: Ethernet <strong>100 MbE</strong> → AES-256-GCM enclave → coherent SG-DMA (<code>S_AXI_HPCx_FPD</code>)
+→ PL MAC (802.3x PAUSE + <code>tx_er</code> fail-safe) → egress.</li>
+</ul>
+<h2>2. Strategic KPIs</h2>
+<div class="table-wrap"><table><thead><tr><th>KPI</th><th>MVP (Phase 1)</th><th>Phase 2</th></tr></thead><tbody><tr><td>CPU offload</td><td>÷ 2 (≤ 50 % of software baseline)</td><td>÷ 10 (≤ 8.5 %)</td></tr><tr><td>Line-rate encryption</td><td>100 MbE: ≥ 0.149 Mpps @ 64 B, ≥ 97.5 Mbps goodput @ 1518 B</td><td>1 GbE: ≥ 1.488 Mpps @ 64 B</td></tr><tr><td>Crypto clock</td><td>≥ 150 MHz</td><td>≥ 250 MHz</td></tr><tr><td>Bounded latency</td><td>AES ≤ 100 cycles, IRQ→C ≤ 5 µs, end-to-end ≤ 20 µs (excl. 12.14 µs wire)</td><td>unchanged</td></tr><tr><td>Sensor latency</td><td><code>PL_PS_IRQ0</code> ≤ 2 µs (≤ 50 µs to handler)</td><td>unchanged</td></tr></tbody></table></div>
+<h2>3. Requirements (25, tiered)</h2>
+<p>Each requirement carries a <strong>measurable acceptance criterion</strong> and a <strong>tier</strong>: <strong>Mandatory (M, MVP)</strong> or <strong>Desirable (D, Phase 2)</strong>. Full text in <code>requirements/REQ.md</code>.</p>
+<h3>Functional (all Mandatory)</h3>
+<ul>
+<li><strong>FUNC-001 — AES-256 engine (PL)</strong> — bit-exact vs. NIST CAVP; ≥ 1 block/16 cycles.</li>
+<li><strong>FUNC-002 — Signal pre-processing (PL)</strong> — CIC/moving-average; <strong>group delay &lt; 1.5 µs</strong>;
+<code>PL_PS_IRQ0</code> ≤ 2 µs + pre/post-trigger window; W1C ack → read-back + <code>dsb sy</code>.</li>
+<li><strong>FUNC-003 — Raw ADC acquisition (FMC LPC)</strong> — HP banks (1.8 V), <code>IDELAYE3</code>/<code>ISERDESE3</code> eye cal.</li>
+</ul>
+<h3>Performance (all Mandatory; hardening deferred)</h3>
+<ul>
+<li><strong>PERF-001 — CPU offload ÷ 2</strong> — ≤ 50 % of the software baseline on 100 MbE (1500 B).</li>
+<li><strong>PERF-002 — Line-rate (100 MbE)</strong> — ≥ 0.149 Mpps @ 64 B, ≥ 97.5 Mbps goodput @ 1518 B, zero
+loss; clock ≥ 150 MHz; iterative AES + pipelined GHASH.</li>
+<li><strong>PERF-003 — Bounded latency</strong> — AES ≤ 100 cycles; IRQ→C ≤ 5 µs; end-to-end ≤ 20 µs (excl. wire);
+sensor <code>PL_PS_IRQ0</code> ≤ 2 µs.</li>
+</ul>
+<h3>Security</h3>
+<ul>
+<li><strong>SEC-001 — Key confidentiality (BBRAM)</strong> — <em>M</em> — key in BBRAM, never in AXI-Lite/MMIO; JTAG
+locked. (Phase 2: CSU PUF + Black Key Blob + AES-256-KW + RTL TZ filter.)</li>
+<li><strong>SEC-002 — AES-256-GCM + fail-safe + store-and-forward</strong> — <em>M</em> — tag verify; decryption holds
+plaintext until <code>tag_ok</code>, purges on failure; <code>tx_er</code> poisoning.</li>
+<li><strong>SEC-003 — Side-channel resistance</strong> — <em>D (Phase 2)</em> — DOM masking + entropy + TVLA |t| &lt; 4.5.
+MVP is <strong>unmasked</strong>.</li>
+<li><strong>SEC-004 — Cryptographic validation</strong> — <em>M</em> — NIST CAVP (MVP); FIPS 140-3 KAT → Phase 2.</li>
+<li><strong>SEC-005 — Nonce/IV uniqueness (96-bit)</strong> — <em>M</em> — <code>Salt[31:0] ‖ Counter[63:0]</code>; no runtime eFUSE
+writes; session-key rotation on reset/wrap.</li>
+</ul>
+<h3>Interface (all Mandatory; hardening deferred)</h3>
+<ul>
+<li><strong>IF-001 — Coherent DMA</strong> — <code>S_AXI_HPC</code> (ACE-Lite "no L2 allocation"); <code>AxPROT=3'b010</code> hard-wired;
+payloads <code>4'b1010</code> (no Write-Allocate). (Phase 2: OCM / batched B≥8 rings.)</li>
+<li><strong>IF-002 — VFIO from Phase 1</strong> — <code>vfio-platform</code> + <code>vfio_reset_handler</code>; no UIO/<code>/dev/mem</code>.</li>
+<li><strong>IF-003 — Dual-domain interrupts</strong> — coalesced IRQ (crypto) + non-coalesced <code>PL_PS_IRQ0</code> (sensor).
+(Phase 2: NAPI-style PMD.)</li>
+<li><strong>IF-004 — DMA ownership + barriers</strong> — Status/Submission rings; 64-byte alignment; <code>ldar</code>/<code>stlr</code>.
+(Phase 2: doorbell batching B∈[8,32].)</li>
+<li><strong>IF-005 — CDC correctness</strong> — async FIFOs; scoped XDC + <code>set_bus_skew</code>.</li>
+<li><strong>IF-006 — ICD</strong> — <code>design/ICD.md</code>; register maps, 96-bit IV, <code>PL_PS_IRQ0/1</code>, <code>IDELAYE3</code> cal.</li>
+</ul>
+<h3>Hardware constraints (all Mandatory; hardening deferred)</h3>
+<ul>
+<li><strong>HW-001 — FMC LPC &amp; SelectIO</strong> — VADJ 1.8 V; ADC LVDS on HP banks (no shifter on native LVDS);
+HD banks → slow GPIOs. (Phase 2: SFVC784.)</li>
+<li><strong>HW-002 — SWaP &amp; timing</strong> — ≤ 70 % ZU3EG; WNS ≥ 0 ns @ <strong>≥ 150 MHz</strong>. (Phase 2: 250 MHz.)</li>
+<li><strong>HW-003 — OOC synthesis gate</strong> — unmasked core out-of-context on ZU3EG. (Phase 2: masked, ≤ 15k
+LUT enclave.)</li>
+</ul>
+<h3>Software partitioning (all Mandatory; hardening deferred)</h3>
+<ul>
+<li><strong>SW-001 — Data plane in C</strong> — core-pinned, <code>SCHED_FIFO</code>; PL MAC + VFIO; <code>ldar</code>/<code>stlr</code>; ARP/LLDP
+via lockless IPC ring. (Phase 2: PMD, bounded <code>L2D_CACHE_REFILL</code>.)</li>
+<li><strong>SW-002 — Control plane ≤ 100 Hz</strong> — MDIO via <code>mdio_bus</code>/<code>netlink</code> or VFIO (no UIO); **PAUSE 100 %
+in PL MAC hardware**; ARP via IPC ring.</li>
+</ul>
+<h3>Verification &amp; validation (all Mandatory)</h3>
+<ul>
+<li><strong>VV-001 — UVM</strong> — SVA + coverage ≥ 95 % + fault injection (truncation, tag corruption, KAT fail,
+<code>tx_er</code>, <code>AxPROT[1]</code> rejection, store-and-forward purge).</li>
+<li><strong>VV-002 — Reference-model co-simulation</strong> — bit-exact golden model in CI.</li>
+<li><strong>VV-003 — HIL / on-board benchmark</strong> — 100 MbE throughput, ÷ 2 CPU, latency, ≤ 2 µs IRQ on ZU3EG.</li>
+</ul>
+<h3>Phase 2 hardening backlog (Desirable, non-blocking)</h3>
+<p>1 GbE + 64-byte stress · ÷ 10 CPU · DPA masking + TVLA · FIPS 140-3 KAT · CSU PUF + Black Key Blob</p>
+<ul>
+<li>AES-256-KW + RTL TZ filter · PMD + doorbell batching + ≤ 0.25 refill/pkt · XCZU3EG-SFVC784 ·</li>
+</ul>
+<p>≥ 250 MHz · masked-core OOC budget. (Full table in <code>REQ.md</code> §2.1.)</p>
+<h2>4. Traceability and audit closure</h2>
+<p>Bidirectional traceability is maintained in <code>requirements/RTM.md</code>.</p>
+<ul>
+<li><strong>Original audit</strong> (<code>Audit  Fog-Crypto Core.docx</code>) — closed (NC/RD-1/2/3, VER/VAL, §3–§7).</li>
+<li><strong>Engineering reviews #1–#5</strong> — closed one-to-one in <code>RTM.md</code>; the findings were real, and their
+corrections are retained. <strong>Rev 2.0 does not discard them</strong>: it re-tiers the <em>hardening</em> items
+(masking, PMD, PUF, SFVC784, 250 MHz) as Phase 2 while keeping all <em>correctness</em> fixes
+(store-and-forward, CDC scoping, no-allocate semantics, 96-bit IV, VFIO, PAUSE-in-hardware) as
+Mandatory.</li>
+<li><strong>De-escalation closure (Rev 2.0)</strong> — the MVP-vs-Phase-2 relaxation table in <code>RTM.md</code>.</li>
+</ul>
+<h2>5. Design synthesis (IEEE 1016)</h2>
+<p>Full text in <code>design/SDD.md</code>; HW/SW contract in <code>design/ICD.md</code>.</p>
+<ul>
+<li><strong>HW/SW partitioning</strong>: high-rate streams in PL or core-pinned C; Python = control plane only.</li>
+<li><strong>PS/PL coherent DMA boundary</strong>: SG-DMA over <strong>S_AXI_HPCx_FPD</strong> (CCI-400 + SMMU/IOMMU), with
+correct <strong>ACE-Lite "no L2 allocation"</strong> semantics; payloads <code>4'b1010</code> (no Write-Allocate);
+ARMv8 <code>ldar</code>/<code>stlr</code> ownership; no <code>AxCACHE</code> "allocate" assumption.</li>
+<li><strong>Network L2 split</strong>: PL MAC + VFIO; <strong>802.3x PAUSE in PL MAC hardware</strong>; ARP via lockless ring;
+MDIO via <code>mdio_bus</code>/<code>netlink</code> or VFIO.</li>
+<li><strong>Security enclave (MVP)</strong>: BBRAM key (no AXI-Lite exposure); AES-256-GCM with **store-and-forward
+decryption**; 96-bit IV (<code>salt ‖ counter</code>); <code>tx_er</code> fail-safe. (Phase 2: CSU PUF + AES-256-KW +
+RTL TZ filter; DPA masking.)</li>
+<li><strong>Signal integrity &amp; DSP sensor path</strong>: FMC LPC ADC on 1.8 V HP banks (<code>IDELAYE3</code>/<code>ISERDESE3</code>);
+CIC asserts <code>PL_PS_IRQ0</code> (≤ 2 µs) with group delay &lt; 1.5 µs; W1C ack → read-back + <code>dsb sy</code>.</li>
+<li><strong>Modules</strong>: §4.1 crypto enclave (unmasked, store-and-forward), §4.2 DSP CIC + alert FIFO,
+§4.3 SG-DMA + Status/Submission rings, §4.4 VFIO driver, §4.5 C data plane, §4.6 Python control
+plane.</li>
+</ul>
+<h2>6. Decisions (DAR)</h2>
+<p>Full text in <code>design/decision-log.md</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Decision</th><th>Choice</th></tr></thead><tbody><tr><td>D-1</td><td>Reference line</td><td><strong>100 MbE (MVP)</strong>; 1 GbE Phase 2</td></tr><tr><td>D-2</td><td>Target FPGA</td><td>ZU3EG (package = board on hand; SFVC784 Phase 2)</td></tr><tr><td>D-3</td><td>AES mode &amp; sizing</td><td>AES-256-GCM, ≥ 1 block/16 cycles + pipelined GHASH</td></tr><tr><td>D-4</td><td>Key management</td><td>BBRAM (MVP); CSU PUF + AES-256-KW + RTL TZ filter (Phase 2)</td></tr><tr><td>D-5</td><td>DMA topology &amp; caching</td><td>S_AXI_HPC (ACE-Lite no-alloc) + <code>4'b1010</code> payloads</td></tr><tr><td>D-6</td><td>Driver model</td><td>VFIO from Phase 1 (no UIO/<code>/dev/mem</code>) + vfio_reset_handler</td></tr><tr><td>D-7</td><td>Data-plane language</td><td>C + ARMv8 <code>ldar</code>/<code>stlr</code></td></tr><tr><td>D-8</td><td>Build/toolchain</td><td>meson+gcc / uv; Phase 2 strict Yocto</td></tr><tr><td>D-9</td><td>Memory model</td><td>Zero-copy inside the C data plane</td></tr><tr><td>D-10</td><td>Nonce/IV construction</td><td>96-bit GCM IV = <code>32b salt ‖ 64b counter</code></td></tr><tr><td>D-11</td><td>64-byte saturation</td><td>PMD (Phase 2); coalescing only in MVP</td></tr><tr><td>D-12</td><td>FMC I/O bank routing</td><td>1.8 V HP banks (no shifter on native LVDS)</td></tr><tr><td>D-13</td><td>Network egress &amp; fail-safe</td><td>PL MAC + VFIO + <code>tx_er</code></td></tr><tr><td>D-14</td><td>L2/PHY &amp; PAUSE split</td><td>PAUSE in PL MAC HW; ARP via IPC ring; MDIO via <code>mdio_bus</code>/VFIO</td></tr><tr><td>D-15</td><td>DSP sensor alert path</td><td>Non-coalesced <code>PL_PS_IRQ0</code> (≤ 2 µs) + AXI-Lite + BRAM FIFO</td></tr><tr><td>D-16</td><td>Decryption mode</td><td>Store-and-Forward (tag_ok gate, purge on failure)</td></tr><tr><td>D-17</td><td>De-escalation &amp; freeze rule</td><td>MVP + Phase 2 backlog; no new Mandatory after freeze</td></tr></tbody></table></div>
+<h2>7. Verification and measurement plan</h2>
+<ul>
+<li><strong>Verification</strong> (<code>testbench/README.md</code>): UVM/SVA/coverage ≥ 95 % + fault injection; golden-model
+co-simulation; HIL benchmark. MVP scope: truncation, tag corruption, KAT failure, <code>tx_er</code>,
+<code>AxPROT[1]</code> rejection, store-and-forward purge, CDC, CAVP vectors, OOC gate (unmasked).</li>
+<li><strong>Measurement</strong> (<code>performance/README.md</code>): continuous 100 MbE crypto stream (64 B / 1518 B) +
+ADC sensor stream; ≥ 10 runs (p50/p95/max); PMU <code>CPU_CYCLES</code> confirming ÷ 2; artifacts
+<code>cpu-offload.md</code>, <code>throughput.md</code>, <code>latency.md</code>, <code>utilization-timing.md</code>.</li>
+</ul>
+<h2>8. Document map (source artifacts)</h2>
+<div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Path</th><th>Role</th></tr></thead><tbody><tr><td>Requirements</td><td><code>requirements/REQ.md</code></td><td>RDM — 25 tiered requirements (Rev 2.0)</td></tr><tr><td>Traceability</td><td><code>requirements/RTM.md</code></td><td>Bidirectional RTM + audit &amp; reviews closure + de-escalation</td></tr><tr><td>Design</td><td><code>design/SDD.md</code></td><td>TS — IEEE 1016 design description (Rev 2.0)</td></tr><tr><td>Decisions</td><td><code>design/decision-log.md</code></td><td>DAR — D-1 … D-17</td></tr><tr><td>Interface Control</td><td><code>design/ICD.md</code></td><td>ICD — register map, 96-bit IV, descriptor format, DSP IRQ</td></tr><tr><td>Testbench plan</td><td><code>testbench/README.md</code></td><td>VV — UVM, fault-injection &amp; HIL plan</td></tr><tr><td>Performance plan</td><td><code>performance/README.md</code></td><td>M&amp;A — PMU, throughput &amp; dual-path latency plan</td></tr><tr><td>Project charter</td><td><code>README.md</code></td><td>Scope, KPIs, risks, milestones</td></tr><tr><td>Source audit</td><td><code>requirements/Audit  Fog-Crypto Core.docx</code></td><td>Baseline audit (kept as-is)</td></tr><tr><td>Source spec</td><td><code>requirements/Spécification CMMI Niveau 3 - Projet Fog-Crypto Core.docx</code></td><td>Baseline spec (kept as-is)</td></tr></tbody></table></div>
+        <p class="faint doc-source">Source: <a href="FogCryptoCorecmmi-synthesis-28nov2026.md">raw markdown</a> — published as-is from the source repository.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="../../blog/index.html">Blog</a></li>
+          <li><a href="../../methode.html">Method</a></li>
+          <li><a href="../../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fog-Crypto Core — Requirements Traceability Matrix (RTM) · Helveticore Docs</title>
+  <meta name="description" content="Fog-Crypto Core technical document — Fog-Crypto Core — Requirements Traceability Matrix (RTM), rendered from the source markdown.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../../index.html">Home</a></li>
+        <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="../../blog/index.html">Blog</a></li>
+        <li><a href="../../methode.html">Method</a></li>
+        <li><a href="../../documentation.html" aria-current="page">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="doc">
+        <a class="article-back" href="../../documentation.html">← Back to documentation</a>
+<blockquote>Snapshot of projects/fog-crypto-core/requirements/RTM.md — 28 Nov 2026</blockquote>
+<h1>Fog-Crypto Core — Requirements Traceability Matrix (RTM)</h1>
+<p>Bidirectional traceability: every requirement maps to a design element (<code>design/SDD.md</code> §), a component (<code>src/</code>), a verification item (<code>testbench/</code>), and a measured KPI (<code>performance/</code>). This matrix is the artifact required by the audit (NC/RD-3: "unique IDs + bidirectional RTM").</p>
+<blockquote><strong>Rev 2.0 de-escalation</strong>: rows tagged <strong>MVP</strong> are the frozen Mandatory baseline; rows tagged <strong>Phase 2</strong> are the Desirable hardening backlog (non-blocking). The convergence freeze rule (§0 of <code>REQ.md</code>, decision D-17) forbids new Mandatory requirements after this freeze.</blockquote>
+<h2>Matrix</h2>
+<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Type</th><th>Design (SDD §)</th><th>Component (src/)</th><th>Verification (testbench/)</th><th>KPI (performance/)</th></tr></thead><tbody><tr><td>REQ-FOG-FUNC-001</td><td>Functional</td><td>§4.1 Crypto engine</td><td><code>crypto-engines/</code></td><td>UVM AES vectors (VV-001)</td><td>line-rate throughput</td></tr><tr><td>REQ-FOG-FUNC-002</td><td>Functional</td><td>§4.2 DSP pre-processing</td><td><code>crypto-engines/</code> (DSP)</td><td>reference-model co-sim + CIC group delay + W1C ack</td><td>CPU ÷ 10</td></tr><tr><td>REQ-FOG-FUNC-003</td><td>Functional</td><td>§3.3 Sensor path</td><td><code>bus-interfaces/</code> (FMC)</td><td>ADC ingest sim + CDC + IDELAYE3 eye cal</td><td>signal integrity</td></tr><tr><td>REQ-FOG-PERF-001</td><td>Performance · MVP</td><td>§3.3 Line-rate model</td><td><code>host-integration/</code> + <code>crypto-engines/</code></td><td>CPU before/after bench</td><td><code>cpu-offload.md</code> (÷ 2 @ 100 MbE)</td></tr><tr><td>REQ-FOG-PERF-002</td><td>Performance · MVP</td><td>§3.3, §4.1</td><td><code>crypto-engines/</code></td><td>0.149 Mpps / 97.5 Mbps goodput (100 MbE) + GHASH</td><td><code>throughput.md</code></td></tr><tr><td>REQ-FOG-PERF-003</td><td>Performance</td><td>§3.2, §3.3</td><td><code>rtl/</code> + <code>host-integration/</code></td><td>latency (excl. 12.14 µs wire)</td><td><code>latency.md</code></td></tr><tr><td>REQ-FOG-SEC-001</td><td>Security</td><td>§3.4 Key management</td><td><code>crypto-engines/</code> (CSU/BBRAM)</td><td>key provisioning (TZ filter + HPM0_LPD + CSU PUF + AES-256-KW) + JTAG lock</td><td>security review</td></tr><tr><td>REQ-FOG-SEC-002</td><td>Security</td><td>§4.1 AES-256-GCM</td><td><code>crypto-engines/</code> (GHASH)</td><td>NIST CAVP + store-and-forward tag_ok + tx_er</td><td>crypto validation</td></tr><tr><td>REQ-FOG-SEC-003</td><td>Security · Phase 2</td><td>§4.1 (masked S-box)</td><td><code>rtl/</code> (masked S-box)</td><td>TVLA / CPA campaign (Phase 2)</td><td>side-channel report</td></tr><tr><td>REQ-FOG-SEC-004</td><td>Security</td><td>§4.1, §7</td><td><code>crypto-engines/</code></td><td>KAT + CAVP regression</td><td>crypto validation</td></tr><tr><td>REQ-FOG-SEC-005</td><td>Security</td><td>§4.1 Nonce counter</td><td><code>crypto-engines/</code></td><td>nonce monotonicity + reset/replay test</td><td>crypto validation</td></tr><tr><td>REQ-FOG-IF-001</td><td>Interface</td><td>§3.2 AXI topology</td><td><code>bus-interfaces/</code></td><td>coherent-DMA + OCM/batched rings + 1010 payloads</td><td>latency/CPU</td></tr><tr><td>REQ-FOG-IF-002</td><td>Interface</td><td>§4.4 Kernel driver</td><td><code>host-integration/</code> (VFIO)</td><td>vfio-platform bind test</td><td>driver bench</td></tr><tr><td>REQ-FOG-IF-003</td><td>Interface</td><td>§4.3 SG-DMA</td><td><code>rtl/</code> + <code>host-integration/</code></td><td>dual-domain IRQ (coalesced + PL_PS_IRQ0)</td><td>CPU bound</td></tr><tr><td>REQ-FOG-IF-004</td><td>Interface</td><td>§4.3 Descriptor ring</td><td><code>rtl/</code> (DMA)</td><td>Status/Submission ring split + race test</td><td>line-rate</td></tr><tr><td>REQ-FOG-IF-005</td><td>Interface</td><td>§3.5 Clocking/CDC</td><td><code>rtl/</code> (CDC)</td><td>CDC report + scoped XDC + set_bus_skew</td><td>timing report</td></tr><tr><td>REQ-FOG-IF-006</td><td>Interface</td><td><code>design/ICD.md</code></td><td><code>bus-interfaces/</code></td><td>ICD contract tests</td><td>—</td></tr><tr><td>REQ-FOG-HW-001</td><td>Constraint</td><td>§3.5 Signal integrity</td><td><code>bus-interfaces/</code> (FMC)</td><td>VADJ + SFVC784 HP-bank LVDS (no shifter) + IDELAYE3</td><td>HW audit</td></tr><tr><td>REQ-FOG-HW-002</td><td>Constraint · MVP</td><td>§3.5, §1</td><td><code>rtl/</code></td><td>OOC gate + synthesis + STA (≥ 150 MHz)</td><td><code>utilization-timing.md</code></td></tr><tr><td>REQ-FOG-HW-003</td><td>Constraint</td><td>§3.5, §1</td><td><code>rtl/</code></td><td>OOC synthesis report (masking frozen, ZU3EG)</td><td><code>utilization-timing.md</code></td></tr><tr><td>REQ-FOG-SW-001</td><td>Functional</td><td>§4.5 Data plane</td><td><code>host-integration/</code> (C data plane, PL MAC + VFIO)</td><td>PMD batching (B∈[8,32]) + EtherType + vfio_reset_handler</td><td><code>cpu-offload.md</code></td></tr><tr><td>REQ-FOG-SW-002</td><td>Constraint</td><td>§4.6 Control plane</td><td><code>host-integration/</code> (control)</td><td>control-loop + MDIO/PHY ownership</td><td>control telemetry</td></tr><tr><td>REQ-FOG-VV-001</td><td>Verification</td><td>§7 Verification</td><td><code>testbench/</code> (UVM)</td><td>coverage ≥ 95 % + fault injection</td><td>quality</td></tr><tr><td>REQ-FOG-VV-002</td><td>Verification</td><td>§7 Verification</td><td><code>testbench/</code> (golden model)</td><td>co-sim CI</td><td>quality</td></tr><tr><td>REQ-FOG-VV-003</td><td>Verification</td><td>§7 Verification</td><td><code>testbench/</code> (HIL)</td><td>on-board benchmark (PMU L2D_CACHE_REFILL)</td><td>all KPI reports</td></tr></tbody></table></div>
+<h2>Coverage rules</h2>
+<ul>
+<li><strong>No orphan requirement</strong>: every row above has all five columns filled (a <code>—</code> is only allowed
+where the requirement has no numeric KPI, e.g. the ICD contract).</li>
+<li><strong>No orphan design/component</strong>: the reverse direction is tabulated below (component →
+requirements) and mirrored in each component README.</li>
+<li>Each row must be <strong>checked off</strong> in <code>performance/</code> before any release (charter rule).</li>
+</ul>
+<h2>Reverse traceability (component → requirements)</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Requirements</th></tr></thead><tbody><tr><td><code>src/crypto-engines/</code></td><td>FUNC-001, FUNC-002, PERF-001, PERF-002, SEC-001, SEC-002, SEC-004, SEC-005</td></tr><tr><td><code>src/bus-interfaces/</code></td><td>FUNC-003, IF-001, IF-006, HW-001</td></tr><tr><td><code>src/host-integration/</code></td><td>PERF-001, PERF-003, IF-002, IF-003, SW-001, SW-002</td></tr><tr><td><code>src/rtl/</code></td><td>PERF-003, SEC-003, IF-003, IF-004, IF-005, HW-002, HW-003</td></tr><tr><td><code>testbench/</code></td><td>VV-001, VV-002, VV-003</td></tr></tbody></table></div>
+<p>Each component README lists the identical set (see <code>src/*/README.md</code> and <code>testbench/README.md</code>).</p>
+<h2>Audit closure map</h2>
+<div class="table-wrap"><table><thead><tr><th>Audit finding (§)</th><th>Remediated by</th></tr></thead><tbody><tr><td>NC/RD-1 CPU ÷ 10 not verifiable</td><td>REQ-FOG-PERF-001 (baseline + acceptance)</td></tr><tr><td>NC/RD-2 line-rate ambiguous</td><td>REQ-FOG-PERF-002 (frozen 1 GbE reference)</td></tr><tr><td>NC/RD-3 no IDs / no RTM</td><td>§0 IDs + forward matrix + reverse table above</td></tr><tr><td>VER/VAL no UVM / no crypto vectors</td><td>REQ-FOG-VV-001, SEC-004</td></tr><tr><td>§3.1 SWaP/timing budget</td><td>REQ-FOG-HW-002 (≤ 70 % util, ≥ 250 MHz)</td></tr><tr><td>§3.2 key in clear / no mode / no side-channel</td><td>SEC-001, SEC-002, SEC-003</td></tr><tr><td>§3.3 CDC + FMC voltage</td><td>IF-005, HW-001</td></tr><tr><td>§4.1 AXI HP cache trap</td><td>IF-001 (HPC + CCI-400)</td></tr><tr><td>§4.2 UIO→VFIO</td><td>IF-002 (VFIO from Phase 1)</td></tr><tr><td>§5 Python data plane</td><td>SW-001, SW-002</td></tr><tr><td>§6 IRQ storm + ownership</td><td>IF-003, IF-004</td></tr><tr><td>§7 risk 1 — qualitative, non-measurable reqs</td><td>PERF-001/002/003 + this RTM</td></tr><tr><td>§7 risk 2 — AES key in clear</td><td>SEC-001</td></tr><tr><td>§7 risk 3 — AES mode unformalized</td><td>SEC-002</td></tr><tr><td>§7 risk 4 — Python data plane</td><td>SW-001, SW-002</td></tr><tr><td>§7 risk 5 — AXI HP latency</td><td>IF-001</td></tr><tr><td>§7 risk 6 — UIO→VFIO transition</td><td>IF-002</td></tr><tr><td>§7 risk 7 — FMC I/O integrity</td><td>HW-001</td></tr><tr><td>§7 risk 8 — IRQ storm</td><td>IF-003, IF-004</td></tr></tbody></table></div>
+<h2>Engineering review closure (2026-11-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Review finding</th><th>Remediated by</th></tr></thead><tbody><tr><td>Masked AES-GCM + GHASH + SG-DMA may exceed 70 % LUT on ZU2CG</td><td>HW-003 (OOC gate), HW-002, D-2</td></tr><tr><td>GHASH 128-bit carry-less multiply timing at 250 MHz</td><td>PERF-002 (3–4 pipeline stages)</td></tr><tr><td>FMC VADJ / HP-bank (≤ 1.8 V) vs 2.5/3.3 V ADC cards</td><td>HW-001, FUNC-003, D-12</td></tr><tr><td>CCI-400 coherence inactive by default (Linux)</td><td>IF-001 (AxCACHE/AxPROT/AxUSER[0]/dma-coherent)</td></tr><tr><td>SG-DMA descriptor false sharing</td><td>IF-004 (64-B cache-line alignment)</td></tr><tr><td>No native eFUSE→PL key bus</td><td>SEC-001 (TrustZone/APB/KEK/tamper)</td></tr><tr><td>AES-GCM nonce/IV reuse</td><td>SEC-005, IF-006 (ICD), D-10</td></tr><tr><td>1.488 Mpps @ 64 B untenable under IRQ (≤ 8.5 % CPU)</td><td>PERF-001 (1500-B scope), IF-003, SW-001, D-11</td></tr></tbody></table></div>
+<h2>Engineering review #2 closure (2026-11-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Review finding</th><th>Remediated by</th></tr></thead><tbody><tr><td>VFIO userspace driver vs AF_XDP / raw-socket contradiction</td><td>SW-001, D-13 (PL MAC + full VFIO pipeline)</td></tr><tr><td>Busy-polling PMD reports ~100 % OS CPU</td><td>PERF-001 (cycles/packet via PMU, ≤ 400 @ 1.2 GHz)</td></tr><tr><td>Descriptor OWN/status bidirectional false sharing</td><td>IF-004 (Status vs Submission ring split)</td></tr><tr><td>ZU2CG LUT exhaustion (masked AES + GHASH + DSP)</td><td>D-2 (ZU3EG anticipated), HW-003</td></tr><tr><td>CCI-400 snoop/L2 thrashing at 64-byte saturation</td><td>IF-001 (non-allocating / streaming mode)</td></tr><tr><td>Crypto APB reachable by non-secure masters</td><td>SEC-001 (XMPU/XPPU firewall)</td></tr><tr><td>Nonce counter reset on warm reboot / partial reconfig</td><td>SEC-005 (key renewal / epoch ID)</td></tr><tr><td>TXS auto-direction shifter jitter / ENOB</td><td>HW-001 (unidirectional shifters / HD banks)</td></tr><tr><td>Blanket <code>set_clock_groups -asynchronous</code> scope</td><td>IF-005 (scoped XDC)</td></tr></tbody></table></div>
+<h2>Engineering review #3 closure (2026-11-07)</h2>
+<div class="table-wrap"><table><thead><tr><th>Review finding</th><th>Remediated by</th></tr></thead><tbody><tr><td>GCM feedback loop limits GHASH throughput (1 block / 4 cycles)</td><td>PERF-002 (parallel powers of H)</td></tr><tr><td>ZU2CG placement/routing failure under DPA share isolation</td><td>D-2 (ZU3EG definitive), HW-003</td></tr><tr><td>Gray-pointer skew corrupting empty/full flags</td><td>IF-005 (set_bus_skew)</td></tr><tr><td>Session key in clear on APB (glitch/side-channel)</td><td>SEC-001 (KEK-encrypted + PL-enclave decrypt)</td></tr><tr><td>L2/PHY ownership undefined without netdev</td><td>SW-001, SW-002, D-14</td></tr><tr><td>ADC capture-clock skew from shifters/traces</td><td>HW-001 (IDELAYE3 / ISERDESE3)</td></tr><tr><td>PMD 333 ns / 64-B budget (no syscalls/cache-misses)</td><td>PERF-001, SW-001 (PMD discipline)</td></tr></tbody></table></div>
+<h2>Engineering review #4 closure (AUD-4.1 … AUD-4.8)</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Defect (Rev 1.3)</th><th>Remediated in Rev 1.4 by</th></tr></thead><tbody><tr><td>AUD-4.1</td><td>HD banks lack <code>IDELAYE3</code>/<code>ISERDESE3</code></td><td>FUNC-003, HW-001, D-12 (ADC on 1.8 V HP banks; HD → slow GPIO)</td></tr><tr><td>AUD-4.2</td><td>128b/cycle masked AES + 4× GHASH exceeds ZU3EG budget</td><td>FUNC-001, PERF-002, HW-002/003 (≥ 1 blk/16 cyc, single 4-stage GHASH)</td></tr><tr><td>AUD-4.3</td><td>KEK bootstrap unexplained; XMPU/XPPU misapplied to PL</td><td>SEC-001, D-4 (ENC_ONLY bitstream / PL PUF + PL AXI Firewall → RTL TZ filter, AUD-5.3)</td></tr><tr><td>AUD-4.4</td><td>eFUSE OTP wear + incomplete 64-bit IV vs 96-bit NIST</td><td>SEC-005, D-10, IF-006 (Salt‖Counter, session-key rotation, zero runtime eFUSE writes)</td></tr><tr><td>AUD-4.5</td><td>Non-allocating DMA causes ring cache-misses; heavy dmb osh</td><td>PERF-001, IF-001, IF-004 (split AxCACHE 1111/1010 → OCM/batched, AUD-5.1; ldar/stlr)</td></tr><tr><td>AUD-4.6</td><td>D-14 reintroduced /dev/uio; Python can't do PAUSE</td><td>IF-002, SW-001/002, D-14 (no UIO; PAUSE in PL MAC HW; ARP via IPC ring)</td></tr><tr><td>AUD-4.7</td><td>Missing PS/PL interface + latency contract for DSP sensor path</td><td>FUNC-002, PERF-003, IF-003, IF-006, D-15 (PL_PS_IRQ0 ≤ 2 µs, AXI-Lite, pre/post-trigger FIFO)</td></tr><tr><td>AUD-4.8</td><td>Missing crypto fail-safe / frame poisoning on fault</td><td>SEC-002, SEC-004, VV-001 (halt + zeroize + tx_er)</td></tr></tbody></table></div>
+<h2>Engineering review #5 closure (AUD-5.1 … AUD-5.8)</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Defect (Rev 1.4)</th><th>Remediated in Rev 1.5 by</th></tr></thead><tbody><tr><td>AUD-5.1</td><td>HPC = ACE-Lite "no L2 allocation" → "zero refill" fails</td><td>PERF-001, IF-001 (OCM or B≥8 batches, ≤ 0.25 refill/pkt)</td></tr><tr><td>AUD-5.2</td><td>Cut-through decryption leaks unverified plaintext</td><td>SEC-002 (store-and-forward tag_ok), PERF-003 (20 µs excl. 12.14 µs wire)</td></tr><tr><td>AUD-5.3</td><td>Xilinx AXI Firewall ≠ TrustZone filter; APB3 drops AxPROT</td><td>SEC-001, D-4 (dedicated RTL TZ filter + HPM0_LPD + hardwire AxPROT)</td></tr><tr><td>AUD-5.4</td><td>Constant KEK / soft-PUF Fuzzy Extractor cost</td><td>SEC-001, D-4 (CSU hardware PUF + Black Key Blob + AES-256-KW)</td></tr><tr><td>AUD-5.5</td><td>0 GTH transceivers + 72 HP pins on small packages</td><td>HW-001, D-2, D-13 (SFVC784; RGMII/SGMII; no shifter on LVDS)</td></tr><tr><td>AUD-5.6</td><td>DOM needs fresh entropy + masked H + share-merge guard</td><td>SEC-003, HW-003 (≥ 256 b/cyc, H=H0⊕H1, DONT_TOUCH + TCL)</td></tr><tr><td>AUD-5.7</td><td>MMIO ~60 cyc + no vfio reset handler</td><td>SW-001, IF-004, IF-002 (B∈[8,32] batching, EtherType in Status Ring, vfio_reset_handler)</td></tr><tr><td>AUD-5.8</td><td>CIC group delay + W1C ack ordering</td><td>FUNC-002, D-15 (N(R−1)/(2Fs) &lt; 1.5 µs, read-back + dsb sy)</td></tr></tbody></table></div>
+<h2>De-escalation closure (Rev 2.0)</h2>
+<p>The MVP baseline relaxes KPIs to right-size the first release; the hardening backlog is Phase 2.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>MVP (Mandatory)</th><th>Phase 2 (Desirable)</th></tr></thead><tbody><tr><td>Line rate</td><td>100 MbE (≥ 0.149 Mpps)</td><td>1 GbE (≥ 1.488 Mpps)</td></tr><tr><td>CPU offload</td><td>÷ 2 (≤ 50 % of baseline)</td><td>÷ 10 (≤ 8.5 %)</td></tr><tr><td>Crypto clock</td><td>≥ 150 MHz</td><td>≥ 250 MHz</td></tr><tr><td>Side-channel</td><td>unmasked</td><td>DOM masking + TVLA</td></tr><tr><td>Crypto validation</td><td>NIST CAVP</td><td>+ FIPS 140-3 KAT</td></tr><tr><td>Key storage</td><td>BBRAM</td><td>CSU PUF + Black Key Blob + AES-256-KW + RTL TZ filter</td></tr><tr><td>DMA descriptors</td><td>simple HPC (no-allocate)</td><td>OCM / batched B≥8, ≤ 0.25 refill/pkt</td></tr><tr><td>Driver</td><td>VFIO + vfio_reset_handler</td><td>+ PMD, doorbell batching</td></tr><tr><td>Package</td><td>board on hand (HP banks)</td><td>XCZU3EG-SFVC784 (156 HP pins)</td></tr><tr><td>Timing</td><td>WNS ≥ 0 @ 150 MHz</td><td>WNS ≥ 0 @ 250 MHz</td></tr></tbody></table></div>
+<p>Freeze rule (D-17): no new Mandatory requirement may be added by later reviews; new findings are Desirable / Phase 2 unless they are a blocking security flaw or a factual correctness error.</p>
+        <p class="faint doc-source">Source: <a href="FogCryptoCoreRTM-28nov2026.md">raw markdown</a> — published as-is from the source repository.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="../../blog/index.html">Blog</a></li>
+          <li><a href="../../methode.html">Method</a></li>
+          <li><a href="../../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>
