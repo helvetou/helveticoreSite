@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Encryption Alone Is Not Enough · Helveticore Blog</title>
+  <meta name="description" content="The bit-flipping attack on unauthenticated CTR mode, and why AES-GCM (AEAD) pairs confidentiality with a GHASH authentication tag.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="../methode.html">Method</a></li>
+        <li><a href="../documentation.html">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <article class="article-body">
+        <a class="article-back" href="index.html">← All articles</a>
+        <header class="article-header">
+          <span class="tag tag-amber">FPGA · Security</span>
+          <h1>Why Encryption Alone Is Not Enough</h1>
+          <div class="article-meta">
+            <span>By Malek Haroud</span><span>·</span>
+            <time datetime="2026-12-08">2026-12-08</time><span>·</span>
+            <span>4 min read</span>
+          </div>
+        </header>
+        <p class="lead">Encrypting a message gives you <strong>zero guarantee</strong> that an attacker has not altered its contents in transit. Confidentiality and integrity are two different mathematical problems.</p>
+<p>In introductory computer science and cybersecurity courses, we often learn that <em>encryption = security</em>. We picture an encrypted stream as an impenetrable black box. But mathematically, if you only provide confidentiality, an attacker in the middle does not need to decrypt your data to break your system.</p>
+        <p>This is the classic vulnerability of unauthenticated stream ciphers: the <strong>bit-flipping attack</strong>.</p>
+        <h2>The math behind the flaw: why CTR mode is malleable</h2>
+        <p>In Counter (CTR) mode, encryption is simply:</p>
+        <p class="mono">Ciphertext = Plaintext ⊕ Keystream</p>
+        <p>Because the bitwise XOR operation (⊕) acts bit-by-bit without cross-dependencies, an attacker who intercepts the ciphertext and flips bit <em>k</em> causes the exact same bit <em>k</em> to flip in the decrypted plaintext:</p>
+        <p class="mono">(Ciphertext ⊕ Δ) ⊕ Keystream = Plaintext ⊕ Δ</p>
+        <p>If an industrial command says <code>VALVE_CLOSE</code>, flipping a few bits can silently transform it into <code>VALVE_OPEN</code> — and a naive receiver will execute it without a single error.</p>
+        <h2>Enter AEAD: Authenticated Encryption with Associated Data</h2>
+        <p>Modern cryptographic protocols (TLS&nbsp;1.3, IPsec, and industrial FPGA pipelines) rely on AEAD, and specifically <strong>AES-GCM</strong> (Galois/Counter Mode):</p>
+        <ol>
+          <li><strong>Confidentiality (AES-CTR)</strong> — encrypts the payload so eavesdroppers see only random noise.</li>
+          <li><strong>Authenticity &amp; Integrity (GHASH)</strong> — computes an algebraic authentication tag over the finite field GF(2<sup>128</sup>). If a single bit in the ciphertext — or in the unencrypted routing metadata (AAD such as IP headers or packet sequence numbers) — is altered, the 128-bit tag fails verification completely.</li>
+        </ol>
+        <p>The rule, in hardware and software alike, is absolute: <strong>if the tag does not verify, discard the packet immediately.</strong></p>
+        <h2>Discussion</h2>
+        <p>When you first studied cryptography, did your coursework introduce malleability and bit-flipping attacks <em>before</em> jumping into authenticated modes like GCM? What was your &ldquo;aha!&rdquo; moment realising that confidentiality and integrity are two distinct problems?</p>
+<img src="../assets/img/blog/aes-gcm-why-encryption-is-not-enough.webp" alt="AES-GCM block diagram: plaintext entering CTR mode in parallel with unencrypted AAD feeding the GHASH engine to produce a 128-bit authentication tag." loading="lazy">
+        <p class="muted" style="margin-top:2rem;font-size:.85rem">Part of the <em>From Galois Theory to Silicon Gates</em> series — demystifying Galois field theory and showing how algebraic equations map directly into hardware logic.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="index.html">Blog</a></li>
+          <li><a href="../methode.html">Method</a></li>
+          <li><a href="../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

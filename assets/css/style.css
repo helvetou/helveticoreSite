@@ -719,6 +719,17 @@ pre .hl {
   color: var(--code-accent);
 }
 
+.article-body p.mono {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  text-align: center;
+  margin: 1rem 0;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  padding: 8px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
 /* ---------- Definition / decisions ---------- */
 .decision {
   border-left: 3px solid var(--accent);

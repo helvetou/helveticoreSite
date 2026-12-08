@@ -49,6 +49,48 @@
           AI — written from real builds, not theory.</p>
       </div>
       <div class="post-list">
+        <a class="post-card" href="fpga-vs-software-ot-security.html">
+          <span class="tag tag-amber">FPGA · OT Security</span>
+          <h3>Silicon vs. Software: Why FPGAs Dominate Critical OT Security</h3>
+          <p class="muted">Cycle-accurate determinism, hardware key isolation, and fail-safe store-and-forward — why an FPGA enclave beats a 3.5 GHz CPU for OT security.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="decoupling-keystream-line-rate.html">
+          <span class="tag tag-amber">FPGA · Networking</span>
+          <h3>Decoupling for Line Rate: Zero Feedback Stalls</h3>
+          <p class="muted">In AES-CTR the keystream depends only on key, IV and counter — decouple it from the ingress FIFO and pre-compute to eliminate stalls.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="ghash-pipeline-bottleneck-feedback-loop.html">
+          <span class="tag tag-amber">FPGA · Computer Architecture</span>
+          <h3>The GHASH Pipeline Bottleneck: Breaking the Feedback Loop</h3>
+          <p class="muted">The GHASH recurrence creates a RAW pipeline hazard; how interleaving and pre-computed powers of H break it.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="modular-polynomial-reduction-aes-gcm.html">
+          <span class="tag tag-amber">FPGA · Hardware Engineering</span>
+          <h3>Modular Polynomial Reduction</h3>
+          <p class="muted">How AES-GCM folds a 255-bit polynomial back into 128 bits modulo x¹²⁸+x⁷+x²+x+1 — without a division circuit.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="galois-fields-clmul-carryless-multiplication.html">
+          <span class="tag tag-amber">FPGA · Digital Logic</span>
+          <h3>Goodbye Carries: Multiplying in Galois Fields</h3>
+          <p class="muted">Carry-less multiplication (CLMUL) over GF(2): why XOR replaces addition and how eliminating carries accelerates FPGA crypto.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="iterative-aes-engine-hardware-tradeoffs.html">
+          <span class="tag tag-amber">FPGA · Hardware Design</span>
+          <h3>The Art of Hardware Trade-Offs: Iterative AES Engine</h3>
+          <p class="muted">Why an iterative AES-256 core (15 cycles/block) beats a fully-unrolled 14-stage pipeline on area-constrained FPGAs.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
+        <a class="post-card" href="aes-gcm-why-encryption-is-not-enough.html">
+          <span class="tag tag-amber">FPGA · Security</span>
+          <h3>Why Encryption Alone Is Not Enough</h3>
+          <p class="muted">The bit-flipping attack on unauthenticated CTR mode, and why AES-GCM pairs confidentiality with a GHASH authentication tag.</p>
+          <div class="post-meta"><time datetime="2026-12-08">2026-12-08</time><span>·</span><span>4 min read</span></div>
+        </a>
         <a class="post-card" href="ai-threats-in-ics.html">
           <span class="tag tag-teal">IIoT · Security</span>
           <h3>When frontier AI turns digital access into physical action</h3>

@@ -19,4 +19,11 @@
   <url><loc>https://helveticore.com/blog/ps-pl-zynq.html</loc></url>
   <url><loc>https://helveticore.com/blog/mteb-rag-embedding.html</loc></url>
   <url><loc>https://helveticore.com/blog/predictive-maintenance-rag.html</loc></url>
+  <url><loc>https://helveticore.com/blog/aes-gcm-why-encryption-is-not-enough.html</loc></url>
+  <url><loc>https://helveticore.com/blog/iterative-aes-engine-hardware-tradeoffs.html</loc></url>
+  <url><loc>https://helveticore.com/blog/galois-fields-clmul-carryless-multiplication.html</loc></url>
+  <url><loc>https://helveticore.com/blog/modular-polynomial-reduction-aes-gcm.html</loc></url>
+  <url><loc>https://helveticore.com/blog/ghash-pipeline-bottleneck-feedback-loop.html</loc></url>
+  <url><loc>https://helveticore.com/blog/decoupling-keystream-line-rate.html</loc></url>
+  <url><loc>https://helveticore.com/blog/fpga-vs-software-ot-security.html</loc></url>
 </urlset>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The GHASH Pipeline Bottleneck: Breaking the Feedback Loop · Helveticore Blog</title>
+  <meta name="description" content="The GHASH recurrence Yᵢ = (Yᵢ₋₁ ⊕ Xᵢ)·H creates a RAW pipeline hazard; how interleaving and pre-computed powers of H break it.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="../methode.html">Method</a></li>
+        <li><a href="../documentation.html">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <article class="article-body">
+        <a class="article-back" href="index.html">← All articles</a>
+        <header class="article-header">
+          <span class="tag tag-amber">FPGA · Computer Architecture</span>
+          <h1>The GHASH Pipeline Bottleneck: Breaking the Feedback Loop</h1>
+          <div class="article-meta">
+            <span>By Malek Haroud</span><span>·</span>
+            <time datetime="2026-12-08">2026-12-08</time><span>·</span>
+            <span>4 min read</span>
+          </div>
+        </header>
+        <p class="lead">Why does GHASH give FPGA designers headaches? Look closely at its recurrence relation.</p>
+<p class="mono">Y<sub>i</sub> = (Y<sub>i−1</sub> ⊕ X<sub>i</sub>) · H</p>
+        <p>Computing authentication block <em>i</em> strictly depends on the result of block <em>i−1</em>. If you pipeline your GF(2<sup>128</sup>) multiplier into 4 stages to close timing at 150&nbsp;MHz (6.667&nbsp;ns), you immediately hit a classic Read-After-Write (RAW) data hazard: the next block must wait 4 cycles for Y<sub>i−1</sub> to emerge from the pipeline before it can enter.</p>
+        <p>How do hardware architects break this bottleneck when scaling to multi-gigabit line rates?</p>
+        <ul>
+          <li><strong>Stream interleaving</strong> — feeding independent packet streams into the empty pipeline slots.</li>
+          <li><strong>Pre-computed powers of H</strong> (H², H³, H⁴) — unrolling the recurrence to process multiple blocks in parallel and fold them together.</li>
+        </ul>
+        <p><em>Engineering note:</em> for a 100&nbsp;MbE industrial link, a single 4-stage pipelined GHASH already meets line rate without H⁴ interleaving — always right-size your silicon to your actual link budget.</p>
+        <h2>Discussion</h2>
+        <p>How do you tackle pipelining feedback loops and data dependencies in digital design classes or processor design projects?</p>
+<img src="../assets/img/blog/ghash-pipeline-bottleneck-feedback-loop.webp" alt="Pipeline timeline showing stall bubbles created by Y(i-1) feedback versus an unrolled pre-computed H⁴ hazard-free design." loading="lazy">
+        <p class="muted" style="margin-top:2rem;font-size:.85rem">Part of the <em>From Galois Theory to Silicon Gates</em> series — demystifying Galois field theory and showing how algebraic equations map directly into hardware logic.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="index.html">Blog</a></li>
+          <li><a href="../methode.html">Method</a></li>
+          <li><a href="../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
