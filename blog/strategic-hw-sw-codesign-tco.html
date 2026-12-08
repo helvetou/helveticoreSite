@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strategic HW/SW Co-Design: The True TCO of Hardware Security · Helveticore Blog</title>
+  <meta name="description" content="Why application-layer security on an overburdened Linux OS is no longer viable — HW/SW co-design for deterministic latency, key isolation, and NIS2 compliance.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="../methode.html">Method</a></li>
+        <li><a href="../documentation.html">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <article class="article-body">
+        <a class="article-back" href="index.html">← All articles</a>
+        <header class="article-header">
+          <span class="tag tag-teal">Strategy · Co-Design</span>
+          <h1>Strategic HW/SW Co-Design: The True TCO of Hardware Security</h1>
+          <div class="article-meta">
+            <span>By Malek Haroud</span><span>·</span>
+            <time datetime="2026-12-08">2026-12-08</time><span>·</span>
+            <span>4 min read</span>
+          </div>
+        </header>
+        <p class="lead">Patching cybersecurity at the application layer on an overburdened Linux OS is no longer a viable defense-in-depth strategy.</p>
+<p>As industrial edge devices take on heavier workloads under mandates like NIS2 and IEC 62443, relying solely on general-purpose CPU stacks creates a structural TCO problem. Standard OS architectures are built for flexibility, not determinism — exposing critical pipelines to context-switch overhead, driver bottlenecks, millisecond-scale jitter, and microarchitectural side-channel surfaces (cache timing, speculative execution).</p>
+        <p>The strategic shift is <strong>HW/SW co-design</strong>: keep the control plane on embedded Linux while moving high-rate data-plane security and signal pre-processing into dedicated FPGA fabric.</p>
+        <h2>What the Fog-Crypto Core partitioning is designed to achieve</h2>
+        <ul>
+          <li><strong>Verified cryptographic foundation</strong> — line-rate authenticated encryption (AES-256-GCM with store-and-forward tag verification and hardware-managed 96-bit IVs), already validated bit-exact against NIST CAVP vectors, paired with BBRAM key isolation.</li>
+          <li><strong>Deterministic latency targets</strong> — hardware-plane bounds designed for ≤&nbsp;2&nbsp;µs sensor-threshold alerts and ≤&nbsp;100 clock cycles for core AES operations (≤&nbsp;20&nbsp;µs end-to-end packet latency, excluding wire time), eliminating OS jitter.</li>
+          <li><strong>Host CPU offload &amp; roadmap</strong> — architected to cut host CPU load by at least 50&nbsp;% at 100&nbsp;MbE in the MVP, with a Phase-2 path toward 10× offload, 1&nbsp;GbE saturation, CSU-PUF key wrapping, RTL TrustZone bus filtering, and DPA masking — all within tight edge SWaP envelopes.</li>
+        </ul>
+        <p>Security should not compete with real-time control for CPU cycles.</p>
+        <h2>Discussion</h2>
+        <p>As edge devices face stricter regulatory and latency mandates, are you seeing an organisational shift toward dedicated HW/SW co-design platforms — or are teams still scaling software-only stacks?</p>
+<img src="../assets/img/blog/cto-hw-sw-codesign-tco.webp" alt="Industrial edge cybersecurity co-design: control plane on embedded Linux, data-plane security and signal pre-processing in dedicated FPGA fabric." loading="lazy">
+        <p class="muted" style="margin-top:2rem;font-size:.85rem">Part of the <em>Strategic Cryptographic Architecture at the Edge</em> series — an executive lens on cryptographic hardware architecture for CTOs, enterprise architects, and tech consultants.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="index.html">Blog</a></li>
+          <li><a href="../methode.html">Method</a></li>
+          <li><a href="../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

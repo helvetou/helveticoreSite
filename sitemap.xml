@@ -26,4 +26,12 @@
   <url><loc>https://helveticore.com/blog/ghash-pipeline-bottleneck-feedback-loop.html</loc></url>
   <url><loc>https://helveticore.com/blog/decoupling-keystream-line-rate.html</loc></url>
   <url><loc>https://helveticore.com/blog/fpga-vs-software-ot-security.html</loc></url>
+  <url><loc>https://helveticore.com/blog/beyond-confidentiality-unauthenticated-encryption.html</loc></url>
+  <url><loc>https://helveticore.com/blog/silicon-economics-iterative-aes-bom.html</loc></url>
+  <url><loc>https://helveticore.com/blog/offloading-cpu-carryless-multiplication-clmul.html</loc></url>
+  <url><loc>https://helveticore.com/blog/standardized-compliance-custom-crypto-liability.html</loc></url>
+  <url><loc>https://helveticore.com/blog/pipelining-paradox-ghash-bottleneck.html</loc></url>
+  <url><loc>https://helveticore.com/blog/deterministic-line-rate-security-decoupled-keystream.html</loc></url>
+  <url><loc>https://helveticore.com/blog/strategic-hw-sw-codesign-tco.html</loc></url>
+  <url><loc>https://helveticore.com/blog/oscilloscope-stethoscope-power-side-channel.html</loc></url>
 </urlset>
