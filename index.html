@@ -7,6 +7,7 @@
   <meta name="description" content="Helveticore OÜ advises industrial decision-makers on IoT &amp; IIoT: edge gateways, smart maintenance, IIoT security and FPGA acceleration — from due diligence to deployable proofs of concept. Tallinn, Estonia.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/economy-widget.css">
 </head>
 <body>
 <header class="site-header">
@@ -30,6 +31,7 @@
         <li><a href="blog/index.html">Blog</a></li>
         <li><a href="methode.html">Method</a></li>
         <li><a href="documentation.html">Docs</a></li>
+        <li><a href="https://helveticore-economy-worker.haroudm.workers.dev/" target="_blank" rel="noopener">AI Economy</a></li>
       </ul>
     </nav>
     <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
@@ -239,6 +241,20 @@
     </div>
   </section>
 
+  <!-- AI Economy dashboard (static widget; data from the AI Economy Worker) -->
+  <section class="section" id="ai-economy">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">AI Economy</span>
+        <h2>Live economics of AI.</h2>
+        <p class="lede">Frontier token pricing, GPU spot rates, Big Tech capex and research —
+          refreshed every six hours from public sources.</p>
+      </div>
+      <div data-economy-widget data-worker-url="https://helveticore-economy-worker.haroudm.workers.dev/data"></div>
+      <p class="muted" style="margin-top:20px"><a href="https://helveticore-economy-worker.haroudm.workers.dev/" target="_blank" rel="noopener">Open the full AI Economy dashboard ↗</a></p>
+    </div>
+  </section>
+
   <!-- Contact -->
   <section class="section">
     <div class="container">
@@ -302,5 +318,6 @@
 </footer>
 
 <script src="assets/js/main.js"></script>
+<script src="assets/js/economy-widget.js" defer></script>
 </body>
 </html>
