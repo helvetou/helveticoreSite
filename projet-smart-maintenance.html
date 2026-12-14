@@ -1,12 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart Maintenance — Industrial AI for predictive maintenance · Helveticore</title>
-  <meta name="description" content="Smart Maintenance: industrial AI (NLP, RAG, time-series) to reduce unplanned downtime and optimise MRO inventory — measurable ROI in 90 days in GMP-regulated environments. Includes the RAG-Architect sizing tool.">
+  <title>Smart Maintenance — AI-Augmented Industrial Maintenance · Helveticore</title>
+  <meta name="description" content="AI &amp; industrial maintenance: 11 pilot projects and 3 quick-ROI offers. A sovereign AI Overlay on your CMMS (SAP, Maximo), GMP-compliant, with measurable ROI in under 90 days.">
+  <meta property="og:title" content="Helveticore — AI-Augmented Industrial Maintenance">
+  <meta property="og:description" content="11 pilot projects and 3 quick-ROI offers for AI-augmented industrial maintenance — sovereign, GMP-compliant.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://helveticore.com/projet-smart-maintenance.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Helveticore — AI-Augmented Industrial Maintenance">
+  <meta name="twitter:description" content="11 pilot projects and 3 quick-ROI offers for AI-augmented industrial maintenance — sovereign, GMP-compliant.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    blockquote {
+      margin: 1.25em 0;
+      padding: 4px 0 4px 18px;
+      border-left: 3px solid var(--accent);
+      color: var(--ink-soft);
+    }
+    .media video, .media audio {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #000;
+      margin-bottom: 28px;
+    }
+    .pilot {
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+  </style>
 </head>
 <body>
 <header class="site-header">
@@ -44,66 +73,309 @@
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Industrial AI · Maintenance</span>
-        <h1>Smart Maintenance</h1>
-        <p class="lede">Industrial AI that fuses <strong>NLP</strong>, <strong>RAG</strong> and
-          <strong>time-series</strong> to reduce unplanned downtime and optimise MRO inventory —
-          with measurable ROI in <strong>90 days</strong> in GMP-regulated environments.</p>
-        <div class="actions" style="margin-top:20px">
-          <a class="btn btn-primary" href="https://smartmaintenance.helveticore.com" target="_blank" rel="noopener">Visit smartmaintenance.helveticore.com</a>
-          <a class="btn btn-ghost" href="https://rag-architect-portal.pages.dev/" target="_blank" rel="noopener">Try RAG-Architect</a>
-        </div>
+        <h1>Helveticore — AI-Augmented Industrial Maintenance</h1>
       </div>
 
-      <div class="kpi-banner" style="margin-bottom:40px">
-        <div class="kpi">
-          <div class="kpi-value"><em>90 days</em></div>
-          <div class="kpi-label">measurable ROI window in GMP-regulated environments</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-value"><em>NLP · RAG · TS</em></div>
-          <div class="kpi-label">three AI signals fused for industrial maintenance</div>
-        </div>
+      <h2 id="why-now">Why now</h2>
+      <p>The pharmaceutical, chemical, food and manufacturing industries are drowning in data, yet starved of intelligence. Plants are equipped with CMMS (SAP, Maximo), supervisory systems (SCADA) and sensors; and yet more than 75% of artificial intelligence initiatives fail at the prototype stage. The cause is almost never the algorithm: it is the <strong>disconnect between theoretical modelling and reality on the shop floor</strong> — incomplete data, non-standardised jargon, strict regulatory constraints (GMP, FDA 21 CFR Part 11) and teams' distrust of "black boxes".</p>
+      <p>The industrial paradox is simple: sites are <strong>flooded with data</strong> (SAP/Maximo logs, sensor streams, audit reports, free text in work orders) but <strong>deprived of actionable intelligence</strong>. CAPEX/OPEX investments are diluted by manual data entry, undocumented field expertise and reactive calibration protocols. The result: work-order backlogs and corrective maintenance in permanent "firefighting" mode.</p>
+      <p>Helveticore reverses this logic. We don't add yet another piece of software. We put the data already in your systems to work to eliminate chronic failures, reduce costs and free up your technicians' time — with a <strong>measurable return on investment in under 90 days</strong>.</p>
+
+      <h2 id="market">The market &amp; the opportunity</h2>
+      <p>Industrial maintenance is worth several hundred billion euros a year, and four forces make this a decisive moment:</p>
+      <ul>
+        <li><strong>Regulatory pressure:</strong> Annex 1 (2022), 21 CFR Part 11 and Data Integrity requirements demand a level of traceability and accuracy that manual methods can no longer deliver.</li>
+        <li><strong>Skills shortage:</strong> the retirement of experienced technicians threatens the survival of shop-floor know-how; AI makes it possible to capture it before it disappears.</li>
+        <li><strong>Energy pressure:</strong> rising energy costs hit margins directly, especially on motive utilities (compressed air, steam, refrigeration).</li>
+        <li><strong>Tool maturity:</strong> CMMS/EAM systems (SAP, Maximo) are installed everywhere, but their data remains under-exploited — which is exactly where AI adds the most value, without any heavy new investment.</li>
+      </ul>
+      <p>The mistake of traditional AI approaches is selling a technology; ours is selling <strong>immediate, measurable savings</strong>, framed by domain expertise that speaks the language of the shop floor.</p>
+
+      <h2 id="approach">Our approach: an intelligence layer, not another piece of software</h2>
+      <p>We don't replace your CMMS. We place an <strong>intelligence layer (AI Overlay)</strong> on top of your existing systems — SAP PM/MM, IBM Maximo, Infor EAM, IFS EAM, DIMO Maint, CARL Source — without breaking anything in your IT. To get started, a simple <strong>anonymised export</strong> is enough: no impact on your infrastructure, an instant decision.</p>
+      <h3>Three non-negotiable principles</h3>
+      <ol>
+        <li><strong>Sovereignty:</strong> deployment on a local network or a qualified private cloud, zero data leakage to public APIs.</li>
+        <li><strong>Compliance:</strong> every solution meets GMP requirements, Annex 1, ISO 14644, ICH Q9, ISO 14224 and 21 CFR Part 11.</li>
+        <li><strong>Governed experience:</strong> our models are framed by strict business rules and mandatory human validation — no autonomous decisions, no "black box".</li>
+      </ol>
+
+      <h2 id="formula">The formula: intelligence governed by experience</h2>
+      <p>Our AI models (NLP, GenAI, data cleansing) are only worth something if they are driven by real industrial expertise. Every deployment therefore combines:</p>
+      <ul>
+        <li><strong>Helveticore's algorithmic power:</strong> data pipelines, models, frictionless integrations.</li>
+        <li><strong>25+ years of field expertise</strong> in maintenance, critical utilities and GMP compliance — encoded as validation rules, taxonomies and guardrails.</li>
+      </ul>
+      <p>This expertise covers four areas: <strong>quality &amp; regulatory</strong> (cGMP, FDA, Swissmedic, ISO 14644, ISO 17025, 21 CFR Part 11); <strong>engineering &amp; utilities</strong> (Clean Utilities, HVAC, metrology, DQ/IQ/OQ/PQ); <strong>systems &amp; data</strong> (SAP PM/MM, Maximo, OEE, MTTR/MTBF); <strong>management &amp; Lean</strong> (Lean Black Belt, TPM, CapEx/OpEx budgets).</p>
+      <p>AI fails in the pharmaceutical industry without operational context. We provide the algorithmic power; our experts provide the regulatory and operational guardrails required by the FDA, Swissmedic and ISO standards.</p>
+
+      <h2 id="offers">Our three entry offers (Quick Wins)</h2>
+      <p>Solutions to concrete financial pain points, with demonstrable ROI in under 3 months.</p>
+
+      <h3>Offer A — MRO storeroom clean-up &amp; optimisation</h3>
+      <blockquote>"Free up 15% to 25% of dormant cash in your spare-parts inventory, without a manual physical stock count."</blockquote>
+      <p>Plants accumulate 10,000 to 30,000 part numbers with vague descriptions, truncated manufacturer references and duplicate purchases from multiple suppliers. Our semantic normalisation pipeline cleans and de-duplicates your catalogue, then our experts validate technical equivalences and part criticality.</p>
+      <p><strong>Deliverable:</strong> a clean file ready to load back into the CMMS + a stock arbitration report (duplicates identified, dormant parts, projected purchasing savings). <strong>ROI:</strong> €15,000 to €50,000 in savings from the first half-year.</p>
+
+      <h3>Offer B — Hunting down energy losses (compressed air &amp; steam)</h3>
+      <blockquote>"Cut your utilities energy bill by 10% to 20%, without heavy investment."</blockquote>
+      <p>Compressed air accounts for 15% to 25% of an SME's electricity consumption; on average, 25% of the air produced is wasted through undetected leaks, and every unnecessary bar of overpressure adds 7% in excess consumption. We ingest remote metering data, detect leak flow during off-peak hours and prioritise actions by financial gain.</p>
+      <p><strong>Deliverable:</strong> energy dashboard + prioritised corrective action plan. <strong>ROI:</strong> €8,000 to €30,000/year, which can be leveraged through energy-saving certificates (CEE) and subsidies.</p>
+
+      <h3>Offer C — The workshop assistant (maintenance copilot)</h3>
+      <blockquote>"Save every technician 45 minutes a day and safeguard the know-how behind your critical equipment."</blockquote>
+      <p>A sovereign conversational assistant queries your manuals, diagrams and procedures with mandatory source citation; a voice module dictates job reports in 30 seconds and automatically extracts the cause and the component replaced.</p>
+      <p><strong>Deliverable:</strong> mobile web application connected to the CMMS. <strong>ROI:</strong> reduced unplanned downtime + a massive improvement in data quality.</p>
+
+      <h2 id="pilots">The 11 pilot projects</h2>
+      <p>Our pilot projects cover the entire maintenance life cycle — from master data to investment strategy. Each one is designed as a <strong>Proof of Value</strong>: a targeted deployment, in real conditions, over 4 to 8 weeks, with measurable gains.</p>
+
+      <div class="pilot">
+        <h3>Project 01 — Semantic cleansing &amp; de-duplication of MRO parts</h3>
+        <p><strong>The problem.</strong> The same mechanical or electrical component is recorded under inconsistent descriptions ("Motor 5kW 1500rpm", "ASYNC MOT 5 KW 4P", truncated manufacturer reference). Consequence: orders for parts already in stock under another reference, passive overstocking that ties up hundreds of thousands of euros, and up to 40% of scheduling time lost searching for equivalents.</p>
+        <p><strong>Our solution.</strong> A two-level entity-resolution pipeline: lexical normalisation (cleansing, metric/imperial units, Levenshtein distance, n-grams), then semantic clustering using industrial embeddings that compute multi-attribute cosine similarity (manufacturer, power, voltage, diameter). Automatic UNSPSC / eCl@ss coding.</p>
+        <p><strong>Deliverables.</strong> Cross-reference tables (duplicate → master reference) ready to load back into the CMMS, stock arbitration report, register of merge decisions.</p>
+        <p><strong>Expected results.</strong> −15% to −30% on MRO spend; −40% parts search time. Timeframe: 4 to 6 weeks.</p>
       </div>
 
-      <div class="grid grid-2" style="margin-bottom:40px">
-        <div class="card">
-          <h3>What it does</h3>
-          <ul class="clean-list">
-            <li><strong>Reduce unplanned downtime</strong> — anticipate failures before they stop
-              the line.</li>
-            <li><strong>Optimise MRO inventory</strong> — align spares and maintenance windows with
-              real demand.</li>
-            <li><strong>Fuse three signals</strong> — natural-language work orders (NLP), technical
-              knowledge retrieval (RAG) and sensor time-series.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Where it applies</h3>
-          <ul class="clean-list">
-            <li><strong>GMP-regulated environments</strong> — pharmaceutical and regulated
-              manufacturing.</li>
-            <li><strong>Asset-heavy industries</strong> — production lines, utilities and
-              industrial equipment fleets.</li>
-            <li><strong>Maintenance teams</strong> — turning unstructured manuals and work-order
-              history into a queryable, cited knowledge base.</li>
-          </ul>
-        </div>
+      <div class="pilot">
+        <h3>Project 02 — NLP extraction of root causes from the CMMS</h3>
+        <p><strong>The problem.</strong> Technicians fill in coded fields with default values ("Other", "General failure") and describe what actually happened in free text ("Chgd seal after HP fitting leak vibrates"). This wealth of text goes unused: the plant suffers repeated failures without being able to analyse their recurrence at sub-component level.</p>
+        <p><strong>Our solution.</strong> A natural-language processing pipeline: jargon pre-processing (abbreviations such as EV, CP, T°), four-class named-entity recognition (NER) — equipment, component, failure mode, action — then multi-label classification and relation extraction, guided by an FMEA matrix.</p>
+        <p><strong>Deliverables.</strong> Failure graph, component criticality matrix, diagnostic-assistance module in the CMMS close-out form.</p>
+        <p><strong>Expected results.</strong> −15% MTTR; elimination of "invisible" chronic recurring failures. Timeframe: 6 to 8 weeks.</p>
       </div>
 
-      <h2>RAG-Architect — sizing tool (Projet 4)</h2>
-      <div class="card" style="margin-top:16px">
-        <p class="muted" style="margin-bottom:12px">Smart Maintenance includes a companion tool that
-          <strong>dimensions a RAG pipeline for industrial maintenance</strong> — so the retrieval
-          architecture is sized before it is built, not after.</p>
-        <p class="muted" style="margin-bottom:0">Deployed and accessible at
-          <a href="https://rag-architect-portal.pages.dev/" target="_blank" rel="noopener">rag-architect-portal.pages.dev</a>.</p>
+      <div class="pilot">
+        <h3>Project 03 — Dynamic optimisation of preventive maintenance intervals</h3>
+        <p><strong>The problem.</strong> Most preventive plans rely on arbitrary calendar intervals ("oil change every 3 months"). Yet 80% of industrial failures do not follow purely age-related wear: they are random failures, or even infant mortality caused by unnecessary preventive interventions.</p>
+        <p><strong>Our solution.</strong> Parametric reliability modelling (2- and 3-parameter Weibull, log-normal, Crow-AMSAA), calculation of the instantaneous failure rate, then cost/availability optimisation to recalculate optimal intervals, aligned with your actual production windows.</p>
+        <p><strong>Deliverables.</strong> Table of recommended intervals with statistical justification, updated maintenance plans, budget ROI report.</p>
+        <p><strong>Expected results.</strong> −15% to −25% on the preventive budget with no MTBF drift; availability maintained (≥ 98.5%). Timeframe: 6 to 8 weeks.</p>
       </div>
 
-      <div class="note" style="margin-top:32px">
-        <strong>Current state:</strong> Smart Maintenance is a deployed showcase on its own
-        subdomain — <a href="https://smartmaintenance.helveticore.com" target="_blank" rel="noopener">smartmaintenance.helveticore.com</a>.
-        This page is a pointer to that live build; the full technical documentation lives there.
+      <div class="pilot">
+        <h3>Project 04 — RAG assistant for SOPs / GMP manuals</h3>
+        <p><strong>The problem.</strong> In a GMP environment, manually searching quality binders or the document management system takes 20 to 45 minutes per intervention; the risk of missing a critical step (purge, sterilisation, tightening torque) leads to deviations and audit non-conformities.</p>
+        <p><strong>Our solution.</strong> A sovereign conversational assistant (RAG): structured PDF parsing with high-precision OCR, hierarchical semantic chunking, hybrid search (dense + BM25) with re-ranking, mandatory citation of the source paragraph and anti-hallucination guardrails. Local or qualified private-cloud deployment, with document version filters.</p>
+        <p><strong>Deliverables.</strong> RAG pipeline, vector index, signed test set, query audit trail.</p>
+        <p><strong>Expected results.</strong> −30% document access time; −50% execution non-conformities; 100% factual accuracy. Timeframe: 4 to 6 weeks.</p>
       </div>
+
+      <div class="pilot">
+        <h3>Project 05 — Predictive HVAC monitoring for cleanrooms</h3>
+        <p><strong>The problem.</strong> Maintaining cascading overpressure (10 to 15 Pa between classes) is the vital barrier against cross-contamination. A clogged HEPA filter, an oscillating damper or a loss of airlock tightness can cause pressure to drop; when the SCADA alarm goes off, the line stops and the batch in progress (€200,000 to over €1 million) is at risk of rejection.</p>
+        <p><strong>Our solution.</strong> Secure connectivity to Historian/SCADA streams, multivariate anomaly detection on time series (LSTM autoencoders, adaptive isolation forests), then drift estimation predicting when the action limit will be crossed 48–72 h ahead — distinguishing true anomalies from normal events (VHP, airlock passages).</p>
+        <p><strong>Deliverables.</strong> Detection models, predictive alerts connected to the on-call team, prescriptive action plan.</p>
+        <p><strong>Expected results.</strong> Alert 24–48 h before the alarm; zero nuisance shutdowns; −80% false alerts. Timeframe: 6 to 8 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 06 — Control &amp; scheduling of shutdowns / turnarounds (STO)</h3>
+        <p><strong>The problem.</strong> Shutdowns are the most expensive operations in the life cycle: average budget overruns of 20%, restart delays of 30%, mainly caused by scope creep. Every day of delayed restart costs €500,000 to several million euros in lost margin.</p>
+        <p><strong>Our solution.</strong> An augmented critical-path engine (dependencies, real-time float calculation), Monte Carlo stochastic simulation of milestone overrun probabilities, and a module that instantly assesses the impact of any unplanned work on the restart date — all framed by a scope-freeze discipline.</p>
+        <p><strong>Deliverables.</strong> Optimised schedule, daily float-consumption dashboard, close-out report and database of actual durations.</p>
+        <p><strong>Expected results.</strong> −8% to −15% shutdown duration; added scope &lt; 5% (versus 20–35% historically); budget held to ± 5%. Timeframe: 8 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 07 — Automated CAPA / deviation pre-investigation</h3>
+        <p><strong>The problem.</strong> Every deviation in a GMP area must be investigated within 30 days. Quality engineers spend 50% of their time searching for evidence and formalising 5 Whys / Ishikawa analyses; deviation backlogs pile up and missed deadlines become the leading source of Warning Letters.</p>
+        <p><strong>Our solution.</strong> A multi-source aggregation pipeline (CMMS + SCADA + production batches) that generates the factual timeline of events, followed by a cause-tree assistance engine based on the history of similar resolved incidents.</p>
+        <p><strong>Deliverables.</strong> Pre-filled investigation file, factual timeline, suggested causes — always subject to human review.</p>
+        <p><strong>Expected results.</strong> −50% to −60% administrative time; −70% overdue deviations (&gt; 30 days); 100% formal compliance in audits. Timeframe: 4 to 6 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 08 — Obsolescence scoring &amp; CAPEX arbitration</h3>
+        <p><strong>The problem.</strong> Investment decisions are dictated by the most insistent departments or by book age, not by actual physical condition or parts availability. A critical machine that has become obsolete can paralyse a site for months.</p>
+        <p><strong>Our solution.</strong> Consolidation of total cost of ownership (TCO) per asset, multi-criteria obsolescence scoring (failure acceleration, 3-year MTBF trend, effective age, parts availability / EOL status), then portfolio optimisation through linear programming under budget constraints.</p>
+        <p><strong>Deliverables.</strong> Next-year (N+1) investment workload plan, multi-criteria justification sheets, back-testing report.</p>
+        <p><strong>Expected results.</strong> 10% to 20% optimisation of N+1 CAPEX allocations; elimination of operational disruptions caused by obsolescence. Timeframe: 6 to 8 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 09 — Intelligent dispatching &amp; routing of work orders</h3>
+        <p><strong>The problem.</strong> Work orders are assigned manually. Technicians are regularly sent without the required certification (ATEX, working at height, LV/HV electrical authorisation), and in 25% of cases they arrive only to find the part is not in stock — an unproductive round trip.</p>
+        <p><strong>Our solution.</strong> A multi-constraint assignment engine (certifications, parts availability, machine windows, priority), intervention-duration estimates by regression on historical data, and direct dispatch of work orders to mobile devices.</p>
+        <p><strong>Deliverables.</strong> Optimised scheduler, real-time mobile integration, tracking dashboard.</p>
+        <p><strong>Expected results.</strong> +20% First-Time Fix Rate; −25% travel and storeroom waiting time; +10 to 15 points of Wrench Time. Timeframe: 4 to 6 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 10 — Utilities energy efficiency</h3>
+        <p><strong>The problem.</strong> Utilities account for 20% to 40% of operating costs. Compressed air has an overall efficiency of 10% to 15%; silent leaks absorb 20% to 30% of the flow produced, and a steam trap stuck open lets 3 to 20 kg of live steam escape per hour.</p>
+        <p><strong>Our solution.</strong> Real-time metrological ingestion (flow meters, pressure, power meters, energy meters), calculation of energy performance indicators (kWh/Nm³, COP), and detection of the residual leak baseline by analysing off-peak baseload — with topological segmentation of the network.</p>
+        <p><strong>Deliverables.</strong> Loss map, energy audit report, KPI dashboard.</p>
+        <p><strong>Expected results.</strong> −10% to −15% on the utilities bill; leak detection with ROI &lt; 6 months; savings of €15,000 to €45,000/year. Timeframe: 4 to 6 weeks.</p>
+      </div>
+
+      <div class="pilot">
+        <h3>Project 11 — Master data governance &amp; ISO 14224 taxonomy</h3>
+        <p><strong>The problem.</strong> Equipment hierarchies are built haphazardly (sub-assemblies recorded at too high a level), and failure codes are incomplete or contradictory between workshops. No AI model can work on corrupted master data.</p>
+        <p><strong>Our solution.</strong> Automated quality audit of asset tables (completeness, consistency, compliance), supervised hierarchical classification according to the ISO 14224 hierarchy (Industry → Category → System → Unit → Sub-unit → Component), and detection of structural anomalies.</p>
+        <p><strong>Deliverables.</strong> Cleansed master data, governance rules, controlled data-entry templates to sustain quality over time.</p>
+        <p><strong>Expected results.</strong> Taxonomy coverage rising from &lt; 40% to &gt; 95%; 100% of orphan records eliminated; a sound basis for automatic calculation of MTBF/MTTR KPIs. Timeframe: 6 to 8 weeks.</p>
+      </div>
+
+      <h2>Overview of the 11 pilot projects</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Project</th>
+              <th>Pilot scope</th>
+              <th>Key gains</th>
+              <th>Timeframe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td>MRO cleansing &amp; de-duplication</td><td>5,000 active items</td><td>−15 to −30% MRO spend</td><td>4–6 wks</td></tr>
+            <tr><td>02</td><td>NLP root-cause extraction</td><td>10,000–25,000 work orders</td><td>−15% MTTR</td><td>6–8 wks</td></tr>
+            <tr><td>03</td><td>Preventive interval optimisation</td><td>20–50 similar assets</td><td>−15 to −25% preventive budget</td><td>6–8 wks</td></tr>
+            <tr><td>04</td><td>SOP/GMP RAG assistant</td><td>50–100 key SOPs</td><td>−50% non-conformities</td><td>4–6 wks</td></tr>
+            <tr><td>05</td><td>Predictive HVAC monitoring</td><td>2 sterile suites (4–8 rooms)</td><td>0 nuisance shutdowns</td><td>6–8 wks</td></tr>
+            <tr><td>06</td><td>Shutdown scheduling (STO)</td><td>1 shutdown (300–1,000 WOs)</td><td>−8 to −15% duration</td><td>8 wks</td></tr>
+            <tr><td>07</td><td>CAPA pre-investigation</td><td>20 deviations / quarter</td><td>−50 to −60% time</td><td>4–6 wks</td></tr>
+            <tr><td>08</td><td>CAPEX obsolescence scoring</td><td>100–300 major assets</td><td>+10 to +20% optimised CAPEX</td><td>6–8 wks</td></tr>
+            <tr><td>09</td><td>WO dispatching &amp; routing</td><td>15–30 technicians</td><td>+20% First-Time Fix</td><td>4–6 wks</td></tr>
+            <tr><td>10</td><td>Energy efficiency</td><td>2–4 compressors + network</td><td>−10 to −15% on the bill</td><td>4–6 wks</td></tr>
+            <tr><td>11</td><td>ISO 14224 master data</td><td>1,000–3,000 assets</td><td>Coverage &gt; 95%</td><td>6–8 wks</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The pilot project journey</h2>
+      <p>Every pilot project follows the same path, from audit to subscription:</p>
+      <ol>
+        <li><strong>Audit &amp; readiness:</strong> our experts assess your CMMS, your data quality and your regulatory constraints, and work with you to choose the use case with the highest ROI.</li>
+        <li><strong>Flash Diagnostic:</strong> using an anonymised export, we report your financial opportunities within 5 days — proof of value before any commitment.</li>
+        <li><strong>Proof of Value:</strong> a fixed-price pilot of 30 to 45 days, run in parallel with your systems, with a go/no-go criterion of ROI exceeding cost within the first quarter.</li>
+        <li><strong>Deployment &amp; subscription:</strong> industrialisation of the pipelines, CMMS integration, training for your teams, then monthly follow-up on a subscription basis.</li>
+      </ol>
+
+      <h2>The value: before / after</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Traditional maintenance</th>
+              <th>Helveticore augmented maintenance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Data entry &amp; CMMS</td><td>Drop-down menus, fragmented logs</td><td>Natural-language queries, automatically enriched data</td></tr>
+            <tr><td>Stock &amp; parts</td><td>Reactive ordering, undetected obsolescence</td><td>Obsolescence detected, optimised safety stock</td></tr>
+            <tr><td>Compliance &amp; quality</td><td>Reactive CAPA after a deviation</td><td>Predictive monitoring of excursions (proactive)</td></tr>
+            <tr><td>Field operations</td><td>Paper manuals, loss of know-how</td><td>GenAI causal diagnostics, institutional memory preserved</td></tr>
+            <tr><td>Asset strategy</td><td>Periodic calendar-based maintenance</td><td>Predictive condition-based reliability</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Who our offer is for</h2>
+      <ul>
+        <li><strong>The plant / operations director</strong> — concerned about unplanned downtime, maintenance costs and the production plan. <em>Our message: we don't add software; we put your data to work to eliminate chronic failures and free up your technicians.</em></li>
+        <li><strong>The maintenance manager</strong> — concerned about understaffing, the overload of emergencies and tool adoption. <em>Our message: we come from the shop floor; we take away the paperwork and give you clear arguments to defend your budget.</em></li>
+        <li><strong>The SME owner / CFO</strong> — concerned about tied-up cash, energy bills and the ROI of innovation. <em>Our message: a zero-risk audit on your files, direct self-funding savings in under 90 days.</em></li>
+      </ul>
+
+      <h2>Architecture &amp; integrations</h2>
+      <p>We connect to your existing systems without replacing them:</p>
+      <ul>
+        <li><strong>IBM Maximo:</strong> via MIF (REST JSON, OSLC).</li>
+        <li><strong>SAP PM / S/4HANA Asset Management:</strong> via OData, BAPI, RFC.</li>
+        <li><strong>Infor EAM / Hexagon EAM, IFS EAM, DIMO Maint, CARL Source, Mobility Work:</strong> via REST APIs.</li>
+        <li><strong>Universal PoV mode:</strong> secure flat export (anonymised CSV/Parquet), to get started within days.</li>
+      </ul>
+      <p>Our reusable technical foundation covers ingestion (CMMS/ERP/SCADA), cleansing and normalisation, domain-specific NLP/NER, RAG and embeddings, predictive models (time series, reliability, optimisation), the business validation engine and a lightweight interface (web / mobile / voice).</p>
+
+      <h2>Security, sovereignty &amp; compliance</h2>
+      <ul>
+        <li><strong>Sovereignty:</strong> qualified private cloud or dedicated server; no calls to consumer APIs; data encrypted in transit and at rest.</li>
+        <li><strong>Traceability:</strong> time-stamped, non-repudiable audit trail, role-based access control.</li>
+        <li><strong>Compliance:</strong> GMP, FDA 21 CFR Part 11, EudraLex Vol. 4, Annex 1, ISO 14644, ICH Q9/Q10, ISO 14224, ISO 55001, ISO 50001, ISO 8000/22745.</li>
+        <li><strong>Data integrity:</strong> ALCOA+ principles applied to every pipeline.</li>
+      </ul>
+
+      <h2>Our methodology</h2>
+      <p>A staged approach, drawn from Lean Six Sigma, to overcome decision inertia and guarantee adoption.</p>
+      <ol>
+        <li><strong>Audit &amp; readiness:</strong> in-depth assessment of your CMMS and your regulatory constraints.</li>
+        <li><strong>Master data cleansing:</strong> standardisation of taxonomies without disrupting physical flows.</li>
+        <li><strong>High-ROI pilot:</strong> a targeted use case, run in parallel with your existing systems.</li>
+        <li><strong>Scale-up &amp; TPM integration:</strong> embedding predictive AI into your continuous improvement loops.</li>
+      </ol>
+
+      <h2>Our engagement model</h2>
+      <p>A progressive sales funnel, with no risk to you.</p>
+      <ol>
+        <li><strong>Flash Diagnostic (free):</strong> send us an anonymised export of your parts catalogue or your last 12 months of work orders; within 5 days, we report your top 5 financial opportunities.</li>
+        <li><strong>Proof of Value (fixed price, 30 to 45 days):</strong> a first targeted use case, with a go/no-go criterion of ROI exceeding the cost of the engagement within the first quarter.</li>
+        <li><strong>Deployment:</strong> industrialisation of the pipelines, integration with your CMMS and short training for your technicians.</li>
+        <li><strong>Recurring subscription (MIaaS):</strong> hosting, operational maintenance and a monthly decision-support report — detection of emerging recurring failures and recommendations for adjusting preventive frequencies.</li>
+      </ol>
+
+      <h2>Example Proof of Value</h2>
+      <p>A production site provides an anonymised export of <strong>20,000 part references</strong>. Within 5 days, the Flash Diagnostic identifies an opportunity of 18% confirmed duplicates and €300,000 of dormant stock. The 30-day PoV de-duplicates the catalogue, validates technical equivalences with our experts and delivers a clean file ready to load back into the CMMS. Result: <strong>€45,000 in purchasing savings from the first half-year</strong>, with the cost of the PoV recovered in under 60 days.</p>
+
+      <h2 id="faq">Frequently asked questions</h2>
+      <ul>
+        <li><strong>Do we have to change our CMMS?</strong> No. We connect to your existing system, with no migration and no disruption.</li>
+        <li><strong>Does our data leave the plant?</strong> During the PoV, only an anonymised export; in production, sovereign deployment (private cloud or dedicated server), never via public APIs.</li>
+        <li><strong>Can the AI get a critical parameter wrong?</strong> Our answers are anchored in your documents, cited, and subject to human validation for any critical decision.</li>
+        <li><strong>How long until a first result?</strong> 5 days for a diagnostic; 30 to 45 days for a quantified PoV.</li>
+        <li><strong>What does the hardware cost?</strong> No CAPEX investment on your side: we provide and operate the infrastructure; it is included in the subscription.</li>
+      </ul>
+
+      <h2 id="contact">Let's achieve a first win together</h2>
+      <p>Don't transform your plant for AI. Let us adapt AI to the reality of your plant.</p>
+      <p>Book a <strong>one-hour discovery and audit session</strong> — we'll leave together with a concrete, quantified use case that can be demonstrated in 30 days.</p>
+      <p><strong>Contact:</strong> <a href="mailto:contact@helveticore.com">contact@helveticore.com</a></p>
+
+      <h2 id="multimedia">Multimedia</h2>
+      <p>Discover our approach on video and audio.</p>
+
+      <section class="media">
+        <h3>Video — Augmented maintenance</h3>
+        <video controls preload="metadata" playsinline>
+          <source src="assets/video/AI_Augmented_Maintenance.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+
+        <h3>Video — Helveticore AI &amp; IBM Maximo</h3>
+        <video controls preload="metadata" playsinline>
+          <source src="assets/video/IA_Helveticore___IBM_Maximo.mp4" type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+
+        <h3>Audio — The AI overlay in industrial maintenance</h3>
+        <audio controls preload="metadata">
+          <source src="assets/audio/La_surcouche_IA_en_maintenance_industrielle.m4a" type="audio/mp4">
+          Your browser does not support audio playback.
+        </audio>
+      </section>
+
+      <h2 id="glossary">Glossary</h2>
+      <ul>
+        <li><strong>CMMS (GMAO):</strong> computerised maintenance management system.</li>
+        <li><strong>EAM:</strong> Enterprise Asset Management.</li>
+        <li><strong>MRO:</strong> spare parts and consumables (Maintenance, Repair, Operations).</li>
+        <li><strong>MTBF / MTTR:</strong> mean time between failures / mean time to repair.</li>
+        <li><strong>OEE (TRS):</strong> overall equipment effectiveness.</li>
+        <li><strong>PoV:</strong> Proof of Value — demonstration of value in real conditions.</li>
+        <li><strong>RAG:</strong> retrieval-augmented generation (answers grounded in a corpus, with citations).</li>
+        <li><strong>NER:</strong> named-entity recognition.</li>
+        <li><strong>Embeddings:</strong> vector representation of text.</li>
+        <li><strong>SOP:</strong> standard operating procedure.</li>
+        <li><strong>CAPA:</strong> corrective and preventive actions.</li>
+        <li><strong>GMP (BPF):</strong> good manufacturing practice.</li>
+        <li><strong>CAPEX / OPEX:</strong> capital expenditure / operating expenditure.</li>
+        <li><strong>TCO / LCC:</strong> total cost of ownership / life-cycle cost.</li>
+        <li><strong>MIaaS:</strong> intelligent maintenance as a subscription service.</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -120,6 +392,7 @@
       <div class="footer-col">
         <h3>Contact</h3>
         <ul>
+          <li><a href="mailto:contact@helveticore.com">contact@helveticore.com</a></li>
           <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
         </ul>
       </div>
