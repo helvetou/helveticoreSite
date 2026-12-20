@@ -197,6 +197,59 @@
         </div>
 
         <p class="muted" style="margin-top:2rem;font-size:.85rem">#FPGA #EmbeddedSystems #Zynq #EmbeddedLinux #Yocto #Cryptography #IoTSecurity #EdgeComputing #TDD</p>
+
+        <h2>Glossary</h2>
+        <ul class="clean-list">
+          <li><strong>ABI</strong> — Application Binary Interface: the exact layout of data shared between software and hardware, down to sizes, offsets and alignment.</li>
+          <li><strong>AES-256-GCM</strong> — AES encryption with a 256-bit key in Galois/Counter Mode, which encrypts data and authenticates it in a single pass.</li>
+          <li><strong>AXI4-Lite</strong> — A simple ARM bus protocol for reading and writing individual registers. It is used here for control, not bulk data.</li>
+          <li><strong>BSP</strong> — Board Support Package: the drivers, device tree and configuration needed to run an OS on a specific board.</li>
+          <li><strong>CLMUL</strong> — Carry-less multiplication, the core arithmetic behind GHASH.</li>
+          <li><strong>CMMI-DEV Level 3</strong> — A process maturity model. At Level 3 (Defined), every project follows a documented, repeatable process.</li>
+          <li><strong>CMocka / pytest</strong> — Unit-test frameworks for C and Python.</li>
+          <li><strong>Co-simulation</strong> — Running real software against a simulated model of the hardware, so both can be tested together before any silicon exists.</li>
+          <li><strong>CSR</strong> — Control and Status Registers: the memory-mapped registers that software uses to configure and monitor a hardware block.</li>
+          <li><strong>DMA (scatter-gather)</strong> — Direct Memory Access lets hardware move data without the CPU. Scatter-gather handles buffers spread across non-contiguous memory.</li>
+          <li><strong>Device tree</strong> — A data structure that describes the board's hardware to the Linux kernel. The YAML schema validates it.</li>
+          <li><strong>/dev/mem</strong> — A Linux device that gives a process raw access to all physical memory. It is powerful and dangerous.</li>
+          <li><strong>DOM masking</strong> — Domain-Oriented Masking: splitting secret values into random shares (here, two) to resist power-analysis side-channel attacks.</li>
+          <li><strong>dtc</strong> — Device Tree Compiler.</li>
+          <li><strong>Exit gate</strong> — The named test that must pass before a milestone can close.</li>
+          <li><strong>GHASH</strong> — The authentication function of GCM, a multiplication over a finite field.</li>
+          <li><strong>glibc</strong> — The GNU C library. Build tools often break when the host's version is newer than they support.</li>
+          <li><strong>Golden model</strong> — A trusted reference implementation, usually in software, that hardware output is checked against bit for bit.</li>
+          <li><strong>HAL</strong> — Hardware Abstraction Layer: a library that hides register-level detail behind a clean API.</li>
+          <li><strong>HIL</strong> — Hardware-in-the-loop: testing on the real board instead of in simulation.</li>
+          <li><strong>ICD</strong> — Interface Control Document: the contract that specifies registers, descriptors and signals between hardware and software.</li>
+          <li><strong>IOMMU / SMMU-500</strong> — An IOMMU translates and restricts the memory addresses a device can reach. The SMMU-500 is ARM's implementation on the Zynq.</li>
+          <li><strong>IOVA</strong> — I/O Virtual Address: the address a device uses for DMA, translated by the IOMMU.</li>
+          <li><strong>IRQ coalescing</strong> — Grouping several interrupts into one to reduce CPU overhead at high data rates.</li>
+          <li><strong>kas-container</strong> — A tool that runs Yocto builds inside a Docker container for reproducible, host-independent builds.</li>
+          <li><strong>KUnit</strong> — The Linux kernel's built-in unit-test framework.</li>
+          <li><strong>LKM</strong> — Loadable Kernel Module: a piece of kernel code loaded at runtime, such as vfio-fogcrypto-reset.ko.</li>
+          <li><strong>Lockless split ring</strong> — A pair of circular buffers (one to send, one to receive) that a producer and a consumer share without locks.</li>
+          <li><strong>MbE / GbE</strong> — Megabit and Gigabit Ethernet (100 Mbps and 1,000 Mbps).</li>
+          <li><strong>NIS2</strong> — The EU directive on network and information security, which raises cybersecurity duties for essential sectors such as energy.</li>
+          <li><strong>NIST CAVP</strong> — NIST's Cryptographic Algorithm Validation Program, which publishes official test vectors for algorithms like AES-GCM.</li>
+          <li><strong>OCM</strong> — On-Chip Memory: fast SRAM inside the Zynq.</li>
+          <li><strong>PetaLinux</strong> — AMD's own toolchain for building embedded Linux on its devices, an alternative to plain Yocto.</li>
+          <li><strong>PS / PL</strong> — Processing System (the ARM cores) and Programmable Logic (the FPGA fabric) of a Zynq device.</li>
+          <li><strong>QEMU</strong> — An emulator that runs arm64 software on a regular PC.</li>
+          <li><strong>RTL</strong> — Register-Transfer Level: the hardware description (here in SystemVerilog) that gets synthesised into logic.</li>
+          <li><strong>SCHED_FIFO</strong> — A Linux real-time scheduling policy. A thread runs until it blocks or yields, which gives predictable latency.</li>
+          <li><strong>SoM</strong> — System-on-Module: a small board carrying the chip, memory and power that plugs into a carrier board.</li>
+          <li><strong>SOFT_RST</strong> — A software-triggered reset of the hardware block.</li>
+          <li><strong>TDD (red / green)</strong> — Test-Driven Development: write a failing test (red), then the minimum code to pass it (green).</li>
+          <li><strong>ThreadSanitizer</strong> — A tool that detects data races in multithreaded code at runtime.</li>
+          <li><strong>UIO</strong> — Userspace I/O: a Linux framework for mapping device registers into userspace, with no IOMMU protection.</li>
+          <li><strong>Verilator</strong> — An open-source tool that compiles SystemVerilog into fast, cycle-accurate C++ models.</li>
+          <li><strong>VFIO / vfio-platform</strong> — A Linux framework that safely hands a device to userspace behind the IOMMU. vfio-platform is the variant for non-PCI devices.</li>
+          <li><strong>Vivado / XSA / bitstream</strong> — Vivado is AMD's FPGA design suite. The XSA file exports the hardware design to software tools, and the bitstream is the file that configures the FPGA.</li>
+          <li><strong>WNS</strong> — Worst Negative Slack: the timing margin of the slowest path. WNS of 0 ns or more means the design meets its clock target.</li>
+          <li><strong>Yocto / Scarthgap / meta-layer</strong> — Yocto builds custom embedded Linux distributions. Scarthgap 5.0 is its current LTS release, and a meta-layer (meta-fogcrypto) adds a project's own recipes.</li>
+          <li><strong>Zero-copy / zero-allocation</strong> — Data is never duplicated between buffers, and no memory is allocated on the hot path, which keeps latency predictable.</li>
+          <li><strong>Zynq UltraScale+ ZU3EG</strong> — An AMD system-on-chip combining four Cortex-A53 cores, two Cortex-R5 cores and FPGA fabric on one die.</li>
+        </ul>
       </article>
     </div>
   </section>
