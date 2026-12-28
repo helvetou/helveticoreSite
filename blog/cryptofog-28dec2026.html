@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encrypt industrial data in hardware: the Fog-Crypto Core · Helveticore Blog</title>
+  <meta name="description" content="AES-256-GCM on a small FPGA: how the Fog-Crypto Core was designed, how it was tested to fail, and what it costs in silicon — 263 NIST vectors, 150 MHz, 0 DSP slices.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .carousel { position: relative; max-width: 720px; margin: 28px auto 8px; }
+    .carousel:focus { outline: 2px solid #0a84ff; outline-offset: 4px; border-radius: 12px; }
+    .carousel-viewport { overflow: hidden; border: 1px solid #e5e7eb; border-radius: 12px; background: #0b0f14; }
+    .carousel-track { display: flex; transition: transform 0.4s cubic-bezier(.4,0,.2,1); }
+    .carousel-slide { flex: 0 0 100%; width: 100%; display: block; }
+    .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(15,18,23,.7); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; padding: 0; }
+    .carousel-prev { left: 12px; }
+    .carousel-next { right: 12px; }
+    .carousel-btn:hover { background: rgba(15,18,23,.92); }
+    .carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; border: 0; background: #d1d5db; cursor: pointer; padding: 0; }
+    .carousel-dot.active { background: #0a84ff; }
+    .carousel-counter { position: absolute; bottom: 12px; right: 16px; background: rgba(15,18,23,.72); color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+    @media (prefers-color-scheme: dark) {
+      .carousel-viewport { border-color: #2a2f3a; }
+      .carousel-dot { background: #4b5563; }
+    }
+    .figure { margin: 28px auto; max-width: 860px; }
+    .figure img { width: 100%; height: auto; border: 1px solid #e5e7eb; border-radius: 12px; display: block; }
+    .figure figcaption { font-size: .82rem; color: #5b6b7a; margin-top: 8px; text-align: center; }
+    @media (prefers-color-scheme: dark) { .figure img { border-color: #2a2f3a; } }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="Helveticore — home">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-name">Helveticore</span>
+      <span class="brand-sub">Consulting · IoT · IIoT</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+        <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+        <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+        <li><a href="../projet-fog-crypto-core.html">Fog-Crypto</a></li>
+        <li><a href="index.html" aria-current="page">Blog</a></li>
+        <li><a href="../methode.html">Method</a></li>
+        <li><a href="../documentation.html">Docs</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme (light / dark)">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <article class="article-body">
+        <a class="article-back" href="index.html">← All articles</a>
+        <header class="article-header">
+          <span class="tag tag-amber">FPGA · AES-GCM</span>
+          <h1>Encrypt industrial data in hardware: the Fog-Crypto Core</h1>
+          <div class="article-meta">
+            <span>By Malek Haroud</span><span>·</span>
+            <time datetime="2026-12-28">2026-12-28</time><span>·</span>
+            <span>5 min read</span>
+          </div>
+        </header>
+
+        <p class="lead">AES-256-GCM on a small FPGA</p>
+        <p>Fog-Crypto Core moves AES-256-GCM encryption off the ARM cores and into the programmable logic of an AMD Zynq UltraScale+ ZU3EG. This is how we designed it, how we tried to break it, and what it costs in silicon.</p>
+        <p>Every figure below comes from the verification and implementation runs — nothing is projected, and the last slide lists exactly what we do <em>not</em> claim yet.</p>
+
+        <h2>Why move encryption out of software</h2>
+        <p>A gateway carries measurements up and commands down. Three problems follow.</p>
+        <ul>
+          <li><strong>Someone can read them.</strong> Meter and machine data crosses networks you do not control.</li>
+          <li><strong>Someone can change them.</strong> An altered command can reach a real machine.</li>
+          <li><strong>Encryption can fail quietly.</strong> In GCM, using the same IV twice with one key breaks the protection — and nothing looks wrong from outside.</li>
+        </ul>
+        <p>So we moved encryption, tag checking and IV generation <strong>out of software</strong> and into a hardware block that the operating system cannot talk its way around.</p>
+
+        <h2>Where the core sits</h2>
+        <p>The accelerator is the middle brick of three edge systems, all targeting one Zynq UltraScale+ ZU3EG:</p>
+        <ul>
+          <li><strong>EdgeStream-GW</strong> — collects, analyses and publishes field data.</li>
+          <li><strong>Fog-Crypto Core</strong> — encrypts and authenticates payloads.</li>
+          <li><strong>NetSentry-IoT</strong> — watches the network passively.</li>
+        </ul>
+        <p>Around them, Linux and the AMD IP provide the network stack and the Ethernet link. Some blocks in this architecture are still to be written — see the limits at the end.</p>
+
+        <figure class="figure">
+          <img src="../assets/img/blog/cryptofog-28dec2026/system-blocks.webp" alt="System block diagram: EdgeStream-GW, Fog-Crypto Core and NetSentry-IoT on one Zynq UltraScale+ ZU3EG" loading="lazy">
+          <figcaption>The target architecture on one Zynq UltraScale+ ZU3EG.</figcaption>
+        </figure>
+
+        <h2>A coprocessor beside the CPU</h2>
+        <p>The <strong>SG-DMA</strong> fetches the payload from memory, the <strong>AES-256-GCM</strong> engine processes it, and the result goes back to memory.</p>
+        <p>The key takes a separate path, reserved for the secure world. Linux never sees it.</p>
+
+        <h2>One message, five steps</h2>
+        <ol>
+          <li><strong>Software fills a descriptor.</strong> 64 bytes: addresses, lengths, flags, sequence number.</li>
+          <li><strong>The DMA checks it.</strong> Alignment, length, IV policy, key present.</li>
+          <li><strong>Hardware builds the IV.</strong> A 32-bit salt and a 64-bit counter. Software cannot choose it to encrypt.</li>
+          <li><strong>AES and GHASH run.</strong> The payload is encrypted; headers and payload are authenticated.</li>
+          <li><strong>A status comes back.</strong> IV used, tag, error flags, then one interrupt for a batch.</li>
+        </ol>
+
+        <h2>When in doubt, it refuses</h2>
+        <ul>
+          <li><strong>Wrong tag?</strong> The decrypted data is erased. Nothing is written to memory.</li>
+          <li><strong>Incomplete key?</strong> The old key is erased and encryption stops.</li>
+          <li><strong>IV counter at its limit?</strong> The DMA halts until a new key is loaded.</li>
+          <li><strong>Someone reads the key port?</strong> It returns zero, always.</li>
+        </ul>
+        <p>The failure mode is deliberately boring: rather than emit bad ciphertext, the block stops. That is the whole security posture.</p>
+
+        <h2>Then we tried to prove it wrong</h2>
+        <ul>
+          <li><strong>263</strong> NIST CAVP vectors pass on the engine.</li>
+          <li><strong>190</strong> of them also pass end to end, through the DMA.</li>
+          <li><strong>81</strong> automated tests pass: 77 regression, 4 for the key port.</li>
+          <li><strong>0</strong> differences on about 160,000 inputs after rewriting two blocks for synthesis.</li>
+        </ul>
+        <p>We also simulated the <strong>routed netlist</strong>, not just the source code: 12 NIST vectors decrypted, and 2 forged tags rejected.</p>
+
+        <h2>It fits, and it meets timing</h2>
+        <ul>
+          <li><strong>150 MHz</strong>, met after routing, with 0.83 ns to spare.</li>
+          <li><strong>0</strong> DSP slices, and only <strong>2</strong> block RAMs.</li>
+          <li><strong>28.9%</strong> of the LUTs — the rest of the FPGA logic stays free for the gateway.</li>
+        </ul>
+        <p>The slowest path is neither AES nor GHASH. It is the DMA on its way to memory: <strong>moving data is harder than encrypting it.</strong></p>
+        <p class="muted" style="font-size:.85rem">Full system, AMD ZU3EG, Vivado 2026.1, after place and route.</p>
+
+        <h2>What we do not claim</h2>
+        <ul>
+          <li><strong>It has not run on a board.</strong> The evidence is simulation, NIST vectors and timing analysis.</li>
+          <li><strong>The system is not finished.</strong> Still to write: the Linux crypto service, the secure firmware that delivers the key, and the sensor path.</li>
+          <li><strong>No side-channel protection yet.</strong> Masking against power analysis is planned for phase 2.</li>
+          <li><strong>No certification.</strong> Passing NIST vectors is not a FIPS validation.</li>
+        </ul>
+
+        <h2>From spec to bitstream</h2>
+        <p>The path so far: architecture and security decisions → SystemVerilog RTL → verification with cocotb and NIST vectors → Vivado synthesis, place and route → Zynq system integration.</p>
+        <p>Helveticore designs secure hardware for the industrial edge. The open question now is what to validate first once the design reaches a board — that is the one input we are genuinely waiting on.</p>
+
+        <h2>The deck</h2>
+        <p>10 slides, rendered as a navigable carousel — use the arrows, the dots, or the ← / → keys.</p>
+
+        <div class="carousel" id="deck" role="region" aria-label="Fog-Crypto Core deck" aria-roledescription="carousel" tabindex="0">
+          <div class="carousel-viewport">
+            <div class="carousel-track">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-01.webp" alt="Fog-Crypto Core deck, page 1 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-02.webp" alt="Fog-Crypto Core deck, page 2 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-03.webp" alt="Fog-Crypto Core deck, page 3 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-04.webp" alt="Fog-Crypto Core deck, page 4 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-05.webp" alt="Fog-Crypto Core deck, page 5 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-06.webp" alt="Fog-Crypto Core deck, page 6 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-07.webp" alt="Fog-Crypto Core deck, page 7 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-08.webp" alt="Fog-Crypto Core deck, page 8 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-09.webp" alt="Fog-Crypto Core deck, page 9 of 10" loading="lazy">
+              <img class="carousel-slide" src="../assets/img/blog/cryptofog-28dec2026/page-10.webp" alt="Fog-Crypto Core deck, page 10 of 10" loading="lazy">
+            </div>
+          </div>
+          <button class="carousel-btn carousel-prev" type="button" aria-label="Previous page">&lsaquo;</button>
+          <button class="carousel-btn carousel-next" type="button" aria-label="Next page">&rsaquo;</button>
+          <div class="carousel-dots" aria-hidden="true"></div>
+          <div class="carousel-counter" aria-live="polite">1 / 10</div>
+        </div>
+
+        <p class="muted" style="margin-top:2rem;font-size:.85rem">#FPGA #AES #AESGCM #Zynq #SystemVerilog #Cryptography #IoTSecurity #EdgeComputing #NIST</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Helveticore OÜ</h3>
+        <p class="muted">Technology consulting for industrial IoT &amp; IIoT — edge gateways, smart maintenance and edge security. Registered in Tallinn
+          (Estonia).</p>
+        <p class="faint">Registry: 17526982 · Founded in 2026</p>
+      </div>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul>
+          <li>Harju county, Tallinn,<br>Kesklinn district,<br>Tartu mnt 67/1-13b, 10115</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../projet-edgestream-gw.html">EdgeStream-GW</a></li>
+          <li><a href="../projet-smart-maintenance.html">Smart Maintenance</a></li>
+          <li><a href="../projet-netsentry-iot.html">NetSentry-IoT</a></li>
+          <li><a href="../projet-fog-crypto-core.html">Fog-Crypto Core</a></li>
+          <li><a href="index.html">Blog</a></li>
+          <li><a href="../methode.html">Method</a></li>
+          <li><a href="../documentation.html">Documentation</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span id="year">2026</span> Helveticore OÜ — Tallinn, Estonia.</span>
+      <span>Static HTML/CSS/JS site · Cloudflare Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+  (function () {
+    var root = document.getElementById('deck');
+    if (!root) return;
+    var track = root.querySelector('.carousel-track');
+    var slides = root.querySelectorAll('.carousel-slide');
+    var dotsBox = root.querySelector('.carousel-dots');
+    var counter = root.querySelector('.carousel-counter');
+    var prev = root.querySelector('.carousel-prev');
+    var next = root.querySelector('.carousel-next');
+    var n = slides.length, index = 0, dots = [];
+
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'carousel-dot';
+      d.setAttribute('aria-label', 'Go to page ' + (i + 1));
+      (function (i) { d.addEventListener('click', function () { go(i); }); })(i);
+      dotsBox.appendChild(d);
+      dots.push(d);
+    }
+
+    function go(i) {
+      index = (i + n) % n;
+      track.style.transform = 'translateX(-' + (index * 100) + '%)';
+      counter.textContent = (index + 1) + ' / ' + n;
+      dots.forEach(function (dd, k) { dd.classList.toggle('active', k === index); });
+    }
+
+    prev.addEventListener('click', function () { go(index - 1); });
+    next.addEventListener('click', function () { go(index + 1); });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    });
+
+    go(0);
+  })();
+</script>
+</body>
+</html>
