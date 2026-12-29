@@ -154,9 +154,13 @@ a:hover {
 }
 
 .brand-mark {
-  font-size: 18px;
-  color: var(--accent);
-  transform: translateY(2px);
+  display: inline-block;
+  width: 22px;
+  height: 20px;
+  align-self: center;
+  background: var(--accent);
+  -webkit-mask: url("../img/logo-mark.png") center / contain no-repeat;
+  mask: url("../img/logo-mark.png") center / contain no-repeat;
 }
 
 .brand-name {
